@@ -45,7 +45,13 @@
   const KW_LEC = { A: 3, B: 5, C: 2, D: 2, E: 6 };
   const KW_LEC_EXACT = { A8: 6, E1: 4, E2: 4, E4: 4, E5: 4, E6: 4, E8: 4, E10: 4, E12: 7, E13: 7, E14: 7, E15: 7 };
   const lecOf = (q) => q.lec || KW_LEC_EXACT[q.kw] || KW_LEC[(q.kw || ' ')[0]] || 9;
-  const kwRank = (q) => (q.kw ? ('ABCDE'.indexOf(q.kw[0]) * 100 + Number(q.kw.slice(1))) : 999);
+  // 키워드 절: 중간은 해설서 A0~E15, 기말은 「주차-번호」(예: 9-3 — 노트의 절)
+  const kwRank = (q) => {
+    const m = /^([A-E])(\d+)$/.exec(q.kw || '');
+    if (m) return 'ABCDE'.indexOf(m[1]) * 100 + Number(m[2]);
+    const m2 = /^(\d+)-(\d+)$/.exec(q.kw || '');
+    return m2 ? Number(m2[1]) * 100 + Number(m2[2]) : 999;
+  };
   // 출제자가 짚은 키워드(해설서 절 A0~E15)는 시험지마다 한 문항 이상(50문항 이상일 때)
   const KW_COVER_MIN_N = 40;
   // 여러 칸을 계산하는 고난도 계산 문항("level": "hard")은 20문항 이상 시험지마다 최소 이만큼(2026.10.17)
@@ -62,8 +68,31 @@
   const LONG_GAP_HARD = 5;
   // 20문항 이상 시험지는 주차(2~7)마다 계산 문항 1개 이상, 리뷰에서 계산으로 짚은 키워드마다 1개 이상(2026.10.17)
   //  C6 Tip speed 계산 · A8 Column 부피 계산 · E3 Mass balance 계산 (오픈북 자료집 「리뷰 키워드 위치 찾기」)
-  const CALC_WEEKS = [2, 3, 4, 5, 6, 7];
   const CALC_KWS = ['C6', 'A8', 'E3'];
+  // 학기 범위(2026.12.01): 기말(9~13주차, questions/finalterm/)과 중간(2~7주차, questions/midterm/)을 홈에서 바꿔 푼다.
+  //  기말은 중간 실제 시험 후기에 맞춘다 — 계산은 쉬운 1~2단계(시험지의 8 %), 제시문형·보기 묶음(ㄱ~ㄹ) 없이 한 문제에 하나만 묻고,
+  //  객관식은 바로 보이는 문항(diff 1) 약 절반 · 생각해야 하는 문항(diff 2) 약 절반 · 헷갈리는 문항(diff 3) 50문항에 5개.
+  const TERM_CFG = {
+    fin: { calcMin: 0.08, comboMin: 0, calcWeeks: [9, 10, 11, 12, 13], diffShare: { 1: 0.45, 2: 0.45, 3: 0.1 }, unitWord: '주차' },
+    mid: { calcMin: 0.12, comboMin: 0.1, calcWeeks: [2, 3, 4, 5, 6, 7], diffShare: null, unitWord: '단원' },
+  };
+  const TERM_MODES = {
+    fin: ['study', 'unitExam', 'mock', 'unseen', 'calcMix'],
+    mid: ['finalSet', 'study', 'unitExam', 'mock', 'unseen', 'calcMix', 'hardCalc', 'final'],
+  };
+  const curTerm = () => (S.terms.some((t) => t.key === S.prefs.term) ? S.prefs.term : (S.terms[0] || { key: 'fin' }).key);
+  const termCfg = () => TERM_CFG[curTerm()] || TERM_CFG.mid;
+  const termInfo = () => S.terms.find((t) => t.key === curTerm()) || { key: curTerm(), label: '', desc: '' };
+  // 모드 설명 — 기말 범위에서는 기말에 맞는 설명으로
+  const TERM_MODE_TEXT = {
+    fin: {
+      study: { label: '주차별 학습', desc: '고르는 즉시 정답·해설·출처 확인 — 주차를 골라 풀기' },
+      unitExam: { label: '주차별 시험지', desc: '고른 주차로 4지선다·단답형·OMR·타이머가 있는 시험' },
+      mock: { label: '기말 전범위 모의고사', desc: '9~13주차 전체에서 출제하는 실전 시험 (50문항 · 90분)' },
+      calcMix: { label: '기말 계산 모아 풀기', desc: '기말 범위 계산 문항만 (칸마다 채점·풀이)' },
+    },
+  };
+  const modeText = (m) => Object.assign({}, MODES[m], (TERM_MODE_TEXT[curTerm()] || {})[m] || {});
   function questionStyle(id, type, form) {
     if (form === 'combo' || form === 'match') return 'combo';
     if (/^t[a-z]\d+m-/.test(id)) return 'match';
@@ -111,7 +140,9 @@
 
   // ---------------------------------------------------------------- 상태
   const S = {
-    units: [],          // [{key, week, title, files, questions}]
+    units: [],          // 지금 학기 범위의 단원 [{key, week, title, files, questions, term}]
+    allUnits: [],       // 모든 학기 범위의 단원(기록·공유 시험지·오답 노트는 범위와 상관없이 id로 연결)
+    terms: [],          // [{key, label, desc, files, finalSets}]
     qById: new Map(),
     concepts: new Map(), // key -> {label, units:Set, qids:[]}
     warnings: [],
@@ -124,7 +155,7 @@
     history: store.get('history', []), // [{ts, mode, ...}]
     papers: store.get('papers', []),   // 제출한 시험지 보관 [{session, entry}] — 기록 화면에서 다시 열어 복기
     prefs: Object.assign({
-      theme: 'auto', mode: 'study', units: null, count: 20, strategy: 'fresh',
+      theme: 'auto', term: 'fin', mode: 'study', units: null, unitsBy: {}, count: 20, strategy: 'fresh',
       shuffleQ: true, shuffleC: true, timer: true, name: '',
     }, store.get('prefs', {})),
     owner: !!store.get('owner', false),
@@ -133,6 +164,9 @@
     observer: null,
   };
   if (!STRATEGIES[S.prefs.strategy]) S.prefs.strategy = 'fresh';
+  // 예전 단원 선택(prefs.units)은 중간 범위 선택으로 옮긴다(2026.12.01)
+  if (!S.prefs.unitsBy || typeof S.prefs.unitsBy !== 'object') S.prefs.unitsBy = {};
+  if (Array.isArray(S.prefs.units) && !('mid' in S.prefs.unitsBy)) S.prefs.unitsBy.mid = S.prefs.units;
   const $view = document.getElementById('view');
 
   // ---------------------------------------------------------------- 유틸
@@ -164,12 +198,12 @@
     const date = `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
     return withTime ? `${date} ${p(d.getHours())}:${p(d.getMinutes())}` : date;
   }
-  const unitOf = (key) => S.units.find((u) => u.key === key);
+  const unitOf = (key) => S.allUnits.find((u) => u.key === key);
   const unitLabel = (key) => {
     const u = unitOf(key);
     return u ? u.week : key;
   };
-  const unitIndex = (key) => S.units.findIndex((u) => u.key === key);
+  const unitIndex = (key) => S.allUnits.findIndex((u) => u.key === key);
   const qMeta = (id) => S.qstats[id] || { a: 0, c: 0, last: 0 };
   const hasRecords = () => S.history.length > 0 || Object.keys(S.qstats).length > 0 || Object.keys(S.wrong).length > 0 || !!store.get('active', null);
   const wrongIdsInBank = () => Object.keys(S.wrong).filter((id) => S.qById.has(id));
@@ -322,8 +356,13 @@
 
   async function loadBank() {
     const index = await fetchJSON(CONFIG.questionsDir + 'index.json');
-    const files = (Array.isArray(index) ? index : (index && index.files) || [])
-      .filter((f) => typeof f === 'string' && f.trim());
+    // index.json: {"terms": [{key, label, desc, files, finalSets}]} — 예전 형식(파일 목록)은 학기 하나로 읽는다
+    S.terms = (index && Array.isArray(index.terms) ? index.terms : [{ key: 'mid', label: '', files: Array.isArray(index) ? index : (index && index.files) || [] }])
+      .filter((t) => t && typeof t.key === 'string' && Array.isArray(t.files))
+      .map((t) => ({ key: t.key, label: String(t.label || ''), desc: String(t.desc || ''), files: t.files.filter((f) => typeof f === 'string' && f.trim()), finalSets: t.finalSets || '' }));
+    const files = S.terms.flatMap((t) => t.files);
+    const termOfFile = {};
+    S.terms.forEach((t) => t.files.forEach((f) => { termOfFile[f] = t.key; }));
     if (!files.length) throw new Error('questions/index.json 에 문제 파일이 하나도 없습니다.');
 
     const settled = await Promise.allSettled(files.map((f) => fetchJSON(CONFIG.questionsDir + f)));
@@ -336,7 +375,7 @@
       const key = String(data.week || file.replace(/\.json$/i, '')).trim();
       let unit = S.units.find((u) => u.key === key);
       if (!unit) {
-        unit = { key, week: key, title: data.title || '', files: [], questions: [] };
+        unit = { key, week: key, title: data.title || '', files: [], questions: [], term: termOfFile[file] };
         S.units.push(unit);
       }
       unit.files.push(file);
@@ -378,6 +417,7 @@
           style: questionStyle(q.id, type, q.form),
           kw: typeof q.kw === 'string' ? q.kw : ((String(q.source || '').match(/해설서 ([A-E]\d{1,2})/) || [])[1] || ''),
           lec: Number(q.lec) || 0,
+          diff: [1, 2, 3].includes(Number(q.diff)) ? Number(q.diff) : 0, // 기말: 1 바로 보임 · 2 생각해야 함 · 3 헷갈림
           hard: q.level === 'hard',
           fixed: q.fixedOrder === true, // 「옳은 것의 개수」「㉠~㉣」처럼 보기 순서가 뜻을 갖는 문항은 섞지 않는다
           slide: q.slide === true,
@@ -397,21 +437,32 @@
         S.qById.set(item.id, item);
       });
     });
-    S.units = S.units.filter((u) => u.questions.length);
+    S.allUnits = S.units.filter((u) => u.questions.length);
+    S.terms = S.terms.filter((t) => S.allUnits.some((u) => u.term === t.key));
+    setTerm(S.prefs.term);
     S.fam = new Map();
-    S.units.forEach((u) => u.questions.forEach((q) => {
+    S.allUnits.forEach((u) => u.questions.forEach((q) => {
       if (!S.fam.has(q.fam)) S.fam.set(q.fam, []);
       S.fam.get(q.fam).push(q);
     }));
-    if (!S.units.length) throw new Error('불러온 문항이 없습니다. questions 폴더의 JSON 파일을 확인하세요.');
-    // Final 모의고사 세트(2026.10.20) — 고정 문항 목록, 없으면 모드만 비활성
+    if (!S.allUnits.length) throw new Error('불러온 문항이 없습니다. questions 폴더의 JSON 파일을 확인하세요.');
+    // Final 모의고사 세트(2026.10.20, 중간 범위) — 고정 문항 목록, 없으면 모드만 비활성
     try {
-      const fs = await fetchJSON(CONFIG.questionsDir + 'final-sets.json');
+      const fsPath = (S.terms.find((t) => t.finalSets) || {}).finalSets;
+      if (!fsPath) throw new Error('no sets');
+      const fs = await fetchJSON(CONFIG.questionsDir + fsPath);
       S.finalSets = (fs && Array.isArray(fs.sets) ? fs.sets : []).map((st) => ({
         title: String(st.title || ''),
         ids: (Array.isArray(st.ids) ? st.ids : []).filter((id) => S.qById.has(id)),
       })).filter((st) => st.ids.length);
     } catch (e) { S.finalSets = []; }
+  }
+  // 학기 범위를 바꾼다 — S.units는 그 범위의 단원만
+  function setTerm(key) {
+    if (!S.terms.some((t) => t.key === key)) key = (S.terms[0] || { key: 'fin' }).key;
+    S.prefs.term = key;
+    S.units = S.allUnits.filter((u) => u.term === key);
+    if (!(TERM_MODES[key] || []).includes(S.prefs.mode)) S.prefs.mode = 'study';
   }
   const finalSetIdx = () => Math.min(Math.max(0, Number(S.prefs.fset) || 0), Math.max(0, (S.finalSets || []).length - 1));
 
@@ -521,8 +572,13 @@
     const essayCap = quota[3] >= 2 ? Math.max(1, Math.floor(quota[3] / 3)) : (quota[3] === 1 && n <= 3 ? 1 : 0);
     // 짝짓기·용어 이름 고르기는 상한, 계산 문항은 하한(문항이 모자라면 아래에서 상한을 푼다)
     const styleCap = { match: Math.round(n * STYLE_MIX.match), termName: Math.round(n * STYLE_MIX.termName), combo: Math.max(1, Math.ceil(n * STYLE_MIX.combo)) };
-    const comboMin = n >= 20 ? Math.round(n * STYLE_MIX.comboMin) : 0;
-    const calcMin = n >= 20 ? Math.round(n * (opts.calcShare || STYLE_MIX.calcMin)) : 0;
+    const tc = termCfg();
+    const comboMin = n >= 20 ? Math.round(n * tc.comboMin) : 0;
+    const calcMin = n >= 20 ? Math.round(n * (opts.calcShare || tc.calcMin)) : 0;
+    // 난이도 비율(기말): 헷갈리는 문항(diff 3)은 20문항 이상이면 비율만큼 꼭 넣고 그 이상은 넣지 않는다
+    const dShare = tc.diffShare && pool.some((q) => q.diff) ? tc.diffShare : null;
+    const diffQ = dShare ? { 1: Math.round(n * dShare[1]), 2: Math.round(n * dShare[2]), 3: Math.max(n >= 20 ? 1 : 0, Math.round(n * dShare[3])) } : null;
+    const diffCnt = { 0: 0, 1: 0, 2: 0, 3: 0 };
     const styleCnt = { match: 0, termName: 0, calc: 0, prose: 0, combo: 0 };
     let capsOn = true;
     // 주차 할당량 — 범위 문항 수 비율
@@ -542,7 +598,8 @@
 
     const famIn = new Set();
     const allowed = (q) => !pickedIds.has(q.id) && !famIn.has(q.fam) && (!isEssay(q) || essays < essayCap)
-      && (!capsOn || !(q.style in styleCap) || styleCnt[q.style] < styleCap[q.style]);
+      && (!capsOn || !(q.style in styleCap) || styleCnt[q.style] < styleCap[q.style])
+      && (!capsOn || !diffQ || q.diff !== 3 || diffCnt[3] < diffQ[3]);
     function score(q, isReview) {
       let s = Math.random() * 6;
       s += partCnt[q.part] < quota[q.part] ? 40 : -40;
@@ -551,6 +608,7 @@
       q.ckeys.forEach((k) => { if (inPaper.has(k)) dup += 1; else if (!covered.has(k)) fresh += 1; });
       s += Math.min(fresh, 2) * 8 - dup * 18;
       if (isReview) s += famWeak(q) * 10;
+      if (diffQ && q.diff) s += diffCnt[q.diff] < diffQ[q.diff] ? 15 : -15;
       if (isEssay(q) && essays === 0 && quota[3] >= 3) s += 35; // 20문항 이상이면 서술형 1개는 넣는다
       return s;
     }
@@ -568,6 +626,7 @@
       partCnt[best.part] += 1;
       styleCnt[best.style] = (styleCnt[best.style] || 0) + 1;
       unitCnt[best.unit] = (unitCnt[best.unit] || 0) + 1;
+      diffCnt[best.diff] += 1;
       best.ckeys.forEach((k) => inPaper.add(k));
       if (isEssay(best)) essays += 1;
       if (isReview) review.add(best.id);
@@ -588,6 +647,13 @@
       const c = freshest(pool.filter((q) => q.style === 'combo' && allowed(q)));
       if (!c.length) break;
       if (!take(c, false)) break;
+    }
+    // 헷갈리는 문항(diff 3)을 비율만큼 먼저(덜 나온 것부터)
+    if (diffQ && n >= 20) {
+      while (diffCnt[3] < diffQ[3] && picked.length < n) {
+        const c = freshest(pool.filter((q) => q.diff === 3 && allowed(q)));
+        if (!c.length || !take(c, false)) break;
+      }
     }
     // 키워드마다 한 문항(출제 횟수가 적은 것부터) — 계산 하한보다 먼저
     if (n >= KW_COVER_MIN_N) {
@@ -633,7 +699,7 @@
         capsOn = savedCaps;
       };
       CALC_KWS.forEach((k) => takeCalc((q) => q.kw === k));
-      CALC_WEEKS.forEach((w) => takeCalc((q) => lecOf(q) === w));
+      termCfg().calcWeeks.forEach((w) => takeCalc((q) => lecOf(q) === w));
     }
     // 계산 문항 몇 개는 꼭 넣는다(출제 횟수가 적은 것부터)
     while (styleCnt.calc < calcMin) {
@@ -742,10 +808,11 @@
       isNew: !qMeta(q.id).a,
       review: review.has(q.id),
     }));
-    const usedUnits = S.units.map((u) => u.key).filter((k) => unitDist[k]);
+    const usedUnits = S.allUnits.map((u) => u.key).filter((k) => unitDist[k]);
     return {
       v: 2,
       mode,
+      term: curTerm(),
       kind,
       strategy: p.strategy,
       units: usedUnits,
@@ -849,6 +916,7 @@
     const entry = {
       ts: now,
       mode: s.mode,
+      term: s.term,
       units: s.units,
       total: sum.total,
       correct: sum.correct,
@@ -1024,7 +1092,8 @@
 
   function selectedUnitKeys() {
     const all = S.units.map((u) => u.key);
-    return Array.isArray(S.prefs.units) ? S.prefs.units.filter((k) => all.includes(k)) : all;
+    const sel = S.prefs.unitsBy[curTerm()];
+    return Array.isArray(sel) ? sel.filter((k) => all.includes(k)) : all;
   }
 
   const activePart = (q) => PARTS[q.part].ratio > 0;
@@ -1061,8 +1130,10 @@
 
   function renderHome() {
     const p = S.prefs;
-    if (!MODES[p.mode] || p.mode === 'review') p.mode = 'study';
+    if (!MODES[p.mode] || p.mode === 'review' || !(TERM_MODES[curTerm()] || []).includes(p.mode)) p.mode = 'study';
     const mode = p.mode;
+    const tcfg = termCfg();
+    const tinfo = termInfo();
     const kind = MODES[mode].kind;
     const keys = selectedUnitKeys();
     const pool = poolFor(mode);
@@ -1105,15 +1176,26 @@
     const minutes = Math.round(estPts * CONFIG.minutesPer100 / 100);
     const quota = adjustedQuotas(pool, count);
     const summary = poolN
-      ? `${MODES[mode].label}${mode === 'finalSet' ? ` ${finalSetIdx() + 1}세트` : ''} · ${count}문항${kind === 'exam' ? ` · 약 ${estPts}점${p.timer ? ` · 약 ${minutes}분` : ''}` : ''} · ${mode === 'unseen' ? `미출제 ${poolN}문항 중에서 · 복습 없음` : mode === 'finalSet' ? '키워드 42개 · 주차별 계산 · Mass balance 포함' : `${STRATEGIES[p.strategy].label}(${STRATEGIES[p.strategy].desc})`}`
+      ? `${tinfo.label ? `${tinfo.label} · ` : ''}${modeText(mode).label}${mode === 'finalSet' ? ` ${finalSetIdx() + 1}세트` : ''} · ${count}문항${kind === 'exam' ? ` · 약 ${estPts}점${p.timer ? ` · 약 ${minutes}분` : ''}` : ''} · ${mode === 'unseen' ? `미출제 ${poolN}문항 중에서 · 복습 없음` : mode === 'finalSet' ? '키워드 42개 · 주차별 계산 · Mass balance 포함' : `${STRATEGIES[p.strategy].label}(${STRATEGIES[p.strategy].desc})`}`
       : (mode === 'unseen' ? '모든 문항을 한 번 이상 풀었습니다 — 다른 모드를 고르세요' : '범위를 하나 이상 선택하세요');
 
     $view.innerHTML = `
       <div class="wrap">
         <section class="hero">
           <h1>복습 문제집</h1>
-          <p>강의 PDF·녹음을 바탕으로 만든 문항입니다. 실제 시험 형식(객관식 4지선다 + 단답형, 50문항 · 90분)에 맞춰 용어·개념 확인(PART I), 개념 구분과 원리 이해(PART II), 단답형(PART III)을 연습하세요.</p>
+          <p>강의 교안·녹음·단권화노트를 바탕으로 만든 문항입니다. 실제 시험 형식(객관식 4지선다 + 단답형, 50문항 · 90분)에 맞춰 용어·개념 확인(PART I), 개념 구분과 원리 이해(PART II), 단답형(PART III)을 연습하세요.</p>
         </section>
+
+        ${S.terms.length > 1 ? `
+        <section class="card">
+          <div class="card-head"><h2>시험 범위</h2><span class="muted small">${esc(tinfo.desc)}</span></div>
+          <div class="chip-row" role="group" aria-label="시험 범위">
+            ${S.terms.map((t) => {
+              const n = S.allUnits.filter((u) => u.term === t.key).reduce((a, u) => a + u.questions.length, 0);
+              return `<button type="button" class="chip chip-2line" data-action="term" data-value="${esc(t.key)}" aria-pressed="${curTerm() === t.key}">${esc(t.label || t.key)}<small>${n}문항</small></button>`;
+            }).join('')}
+          </div>
+        </section>` : ''}
 
         ${inAppNoticeHTML('인쇄·PDF 저장')}
         ${S.warnings.length ? `
@@ -1124,7 +1206,7 @@
 
         ${activeOk ? `
         <div class="resume">
-          <p>진행 중인 ${esc(MODES[active.mode] ? MODES[active.mode].label : '풀이')}가 있습니다
+          <p>진행 중인 ${esc(MODES[active.mode] ? modeLabelFor(active.mode, active.term) : '풀이')}가 있습니다
             (${active.items.filter((it) => (active.kind === 'exam' ? isAnswered(it) : isDone(it))).length} / ${active.items.length} 답함${active.kind === 'exam' && active.timeLimitSec ? ` · 남은 시간 ${fmtDur(active.timeLimitSec - (active.elapsedSec || 0))}` : ''})</p>
           <div class="btn-row">
             <button class="btn btn-primary" type="button" data-action="resume">이어서 풀기</button>
@@ -1134,18 +1216,18 @@
 
         ${lastOk ? `
         <div class="last-result">
-          <span>📋 지난 결과 · ${esc(MODES[last.entry.mode] ? MODES[last.entry.mode].label : '')} ${fmtNum(last.entry.score)}점${last.entry.pending ? ` · 서술형 채점 대기 ${last.entry.pending}` : ''}</span>
+          <span>📋 지난 결과 · ${esc(MODES[last.entry.mode] ? modeLabelFor(last.entry.mode, last.entry.term) : '')} ${fmtNum(last.entry.score)}점${last.entry.pending ? ` · 서술형 채점 대기 ${last.entry.pending}` : ''}</span>
           <button class="btn" type="button" data-action="last-result">채점지 보기</button>
         </div>` : ''}
 
         <section class="card">
           <div class="card-head"><h2>1. 모드 선택</h2></div>
           <div class="mode-grid" role="group" aria-label="모드">
-            ${['finalSet', 'study', 'unitExam', 'mock', 'unseen', 'calcMix', 'hardCalc', 'final'].map((m) => `
+            ${(TERM_MODES[curTerm()] || TERM_MODES.mid).filter((m) => m !== 'calcMix' || S.units.some((u) => u.questions.some((q) => q.style === 'calc'))).map((m) => `
               <button type="button" class="mode-card" data-action="mode" data-value="${m}" aria-pressed="${mode === m}">
                 <span class="mode-icon" aria-hidden="true">${MODES[m].icon}</span>
-                <span class="mode-name">${MODES[m].label}</span>
-                <span class="mode-desc">${MODES[m].desc}</span>
+                <span class="mode-name">${modeText(m).label}</span>
+                <span class="mode-desc">${modeText(m).desc}</span>
               </button>`).join('')}
           </div>
         </section>
@@ -1153,13 +1235,14 @@
         <section class="card">
           <div class="card-head">
             <h2>2. 범위 선택</h2>
-            <span class="muted small">${mode === 'finalSet' ? '엄선 세트 문항 자동 선택' : mode === 'final' ? '기출 문항 자동 선택' : mode === 'hardCalc' ? '전범위 고난도 계산 세트만' : mode === 'calcMix' ? '전범위 계산 문항' : mode === 'unseen' ? `전범위 미출제 ${poolN}문항` : isMock ? '전범위 자동 포함' : `${keys.length} / ${S.units.length} 단원`}</span>
+            <span class="muted small">${mode === 'finalSet' ? '엄선 세트 문항 자동 선택' : mode === 'final' ? '기출 문항 자동 선택' : mode === 'hardCalc' ? '전범위 고난도 계산 세트만' : mode === 'calcMix' ? '전범위 계산 문항' : mode === 'unseen' ? `전범위 미출제 ${poolN}문항` : isMock ? '전범위 자동 포함' : `${keys.length} / ${S.units.length} ${tcfg.unitWord}`}</span>
           </div>
           <div class="unit-list">${unitRows}</div>
           ${isMock ? '' : `
           <div class="unit-tools">
             <button type="button" class="chip" data-action="units-all">전체 선택</button>
             <button type="button" class="chip" data-action="units-none">선택 해제</button>
+            ${S.units.length > 1 ? S.units.map((u) => `<button type="button" class="chip" data-action="units-only" data-value="${esc(u.key)}" aria-pressed="${keys.length === 1 && keys[0] === u.key}">${esc(u.week)}만</button>`).join('') : ''}
           </div>`}
           <div class="coverage" style="margin-top:14px">
             <div class="cov-line"><span>출제된 문항</span><b>${cov.served} / ${cov.total}</b></div>
@@ -1497,12 +1580,20 @@
   }
 
   // ---------------------------------------------------------------- 시험 모드
-  function examTitle(mode, title) {
+  function examTitle(mode, title, term) {
     if (title) return `${esc(title)} / Practice Exam`;
     if (mode === 'shared') return '공유 시험지 / Shared Exam';
     if (mode === 'final') return '작년 2학기 중간고사 기출 / Past Exam';
+    if (term === 'fin') return mode === 'mock' ? '기말 전범위 모의고사 / Final-Term Mock Exam' : '기말 실전 평가 / Final-Term Practice Exam';
     return mode === 'mock' ? '전범위 모의고사 / Full-Range Mock Exam' : '실전 평가 / Practice Exam';
   }
+  // 기록·채점지에 쓰는 모드 이름(학기 범위 표시)
+  const modeLabelFor = (mode, term) => {
+    if (!MODES[mode]) return mode;
+    const t = S.terms.find((x) => x.key === term);
+    const label = Object.assign({}, MODES[mode], (TERM_MODE_TEXT[term] || {})[mode] || {}).label;
+    return t && t.label && S.terms.length > 1 && mode !== 'shared' && mode !== 'review' ? `${t.label} ${label}` : label;
+  };
   function partGroups(session) {
     const groups = { 1: [], 2: [], 3: [] };
     session.items.forEach((it, i) => {
@@ -1541,7 +1632,7 @@
     return `
       <header class="paper-head">
         <p class="paper-course">${esc(CONFIG.course)} <span style="font-weight:600">${esc(CONFIG.courseEn)}</span></p>
-        <p class="paper-title">${examTitle(s.mode, s.title)}</p>
+        <p class="paper-title">${examTitle(s.mode, s.title, s.term)}</p>
         <p class="paper-info">${esc(s.units.map(unitLabel).join(' · '))} &nbsp;|&nbsp; ${s.timeLimitSec ? `Time: ${minutes}분 &nbsp;|&nbsp; ` : ''}${n}문항 &nbsp;|&nbsp; ${s.totalPoints}점</p>
         <table class="paper-id">
           <tr>
@@ -1897,7 +1988,7 @@
     let totalPoints = 0;
     qs.forEach((q) => { unitDist[q.unit] = (unitDist[q.unit] || 0) + 1; partDist[q.part] += 1; totalPoints += pointsOf(q); });
     return {
-      units: S.units.map((u) => u.key).filter((k) => unitDist[k]),
+      units: S.allUnits.map((u) => u.key).filter((k) => unitDist[k]),
       unitDist, partDist, totalPoints,
       minutes: Math.round(totalPoints * CONFIG.minutesPer100 / 100),
     };
@@ -2327,7 +2418,7 @@
         ${last.map((h, i) => `
           <div class="col" tabindex="0">
             <div class="col-bar" style="height:${Math.max(1, h.score)}%"></div>
-            <span class="col-tip">${startNo + i}회 · ${fmtNum(h.score)}점 · ${esc(MODES[h.mode] ? MODES[h.mode].label : h.mode)}</span>
+            <span class="col-tip">${startNo + i}회 · ${fmtNum(h.score)}점 · ${esc(modeLabelFor(h.mode, h.term))}</span>
             ${(i === 0 || i === last.length - 1 || last.length <= 8) ? `<span class="col-x">${startNo + i}회</span>` : ''}
           </div>`).join('')}
       </div>`;
@@ -2345,7 +2436,7 @@
             <tr>
               <td>${total - i}회</td>
               <td>${fmtDate(h.ts)}</td>
-              <td>${esc(MODES[h.mode] ? MODES[h.mode].label : h.mode)}</td>
+              <td>${esc(modeLabelFor(h.mode, h.term))}</td>
               <td>${esc((h.units || []).map(unitLabel).join(', '))}</td>
               <td class="num">${h.correct}/${h.total}</td>
               <td class="num"><b>${fmtNum(h.score)}</b>${h.pending ? ' <span class="muted">(채점 대기)</span>' : ''}</td>
@@ -2524,7 +2615,7 @@
       <div class="wrap">
         <section class="card result-hero">
           ${r.archived ? '<p class="notice" style="margin:0 0 10px">📂 지난 시험지 다시 보기 — 내가 고른 답·채점·해설을 그대로 보여 줍니다.</p>' : ''}
-          <p class="muted" style="margin:0">${esc(MODES[entry.mode] ? MODES[entry.mode].label : '')} 결과 · ${fmtDate(entry.ts)}${entry.auto ? ' · 시간 종료 자동 제출' : ''}</p>
+          <p class="muted" style="margin:0">${esc(MODES[entry.mode] ? modeLabelFor(entry.mode, entry.term) : '')} 결과 · ${fmtDate(entry.ts)}${entry.auto ? ' · 시간 종료 자동 제출' : ''}</p>
           <div class="hand-big">${fmtNum(entry.score)}<small>점</small></div>
           <p class="score-sub">100점 환산 · 득점 ${entry.earned} / ${entry.points}점 · ${entry.total}문항 중 <b>${entry.correct}</b>문항 정답 · 소요 ${fmtDur(entry.durationSec)}${entry.newCount ? ` · 신규 ${entry.newCount}문항` : ''}</p>
           ${entry.pending ? `<p class="notice" style="margin:12px 0 0">서술형 ${entry.pending}문항이 채점 대기 중입니다. 아래 시험지에서 모범답안과 비교해 ○/✗를 누르면 점수에 반영됩니다.</p>` : ''}
@@ -2597,7 +2688,7 @@
     $view.innerHTML = `
       <div class="wrap">
         <section class="card result-hero">
-          <p class="muted" style="margin:0">${esc(MODES[entry.mode] ? MODES[entry.mode].label : '')} 결과 · ${fmtDate(entry.ts)}</p>
+          <p class="muted" style="margin:0">${esc(MODES[entry.mode] ? modeLabelFor(entry.mode, entry.term) : '')} 결과 · ${fmtDate(entry.ts)}</p>
           ${entry.total ? `
           <div class="score-big">${fmtNum(entry.score)}<small>점</small></div>
           <p class="score-sub">${entry.total}문항 중 <b>${entry.correct}</b>문항 정답 · 소요 ${fmtDur(entry.durationSec)}${entry.newCount ? ` · 미출제 신규 ${entry.newCount}문항 포함` : ''}</p>`
@@ -2633,7 +2724,7 @@
     const avg = h.length ? h.reduce((a, x) => a + x.score, 0) / h.length : 0;
     const best = h.length ? Math.max(...h.map((x) => x.score)) : 0;
     const wrongIds = wrongIdsInBank();
-    const rows = S.units.map((u) => {
+    const rows = S.allUnits.map((u) => {
       const c = cum[u.key] || { c: 0, t: 0 };
       const seenN = u.questions.filter((q) => qMeta(q.id).a).length;
       return {
@@ -2646,7 +2737,7 @@
       const c = cumP[p] || { c: 0, t: 0 };
       return { label: `PART ${PARTS[p].roman}`, sub: PARTS[p].name, bars: [{ name: '누적 정답률', cls: 'is-now', p: pct(c.c, c.t), c: c.c, t: c.t }] };
     }).filter((r) => r.bars[0].t);
-    const wrongByUnit = S.units.map((u) => ({
+    const wrongByUnit = S.allUnits.map((u) => ({
       u, list: u.questions.filter((q) => wrongIds.includes(q.id)),
     })).filter((x) => x.list.length);
 
@@ -2764,8 +2855,14 @@
         savePrefs();
         renderHome();
         break;
-      case 'units-all': p.units = S.units.map((u) => u.key); savePrefs(); renderHome(); break;
-      case 'units-none': p.units = []; savePrefs(); renderHome(); break;
+      case 'units-all': p.unitsBy[curTerm()] = S.units.map((u) => u.key); savePrefs(); renderHome(); break;
+      case 'units-none': p.unitsBy[curTerm()] = []; savePrefs(); renderHome(); break;
+      case 'units-only': p.unitsBy[curTerm()] = [el.dataset.value]; savePrefs(); renderHome(); break;
+      case 'term':
+        setTerm(el.dataset.value);
+        savePrefs();
+        renderHome();
+        break;
       case 'fset':
         p.fset = Number(el.dataset.value) || 0;
         savePrefs();
@@ -2937,7 +3034,7 @@
     if (el.dataset.action === 'unit') {
       const keys = new Set(selectedUnitKeys());
       if (el.checked) keys.add(el.value); else keys.delete(el.value);
-      p.units = S.units.map((u) => u.key).filter((k) => keys.has(k));
+      p.unitsBy[curTerm()] = S.units.map((u) => u.key).filter((k) => keys.has(k));
       savePrefs();
       renderHome();
     } else if (el.dataset.action === 'print-opt' && S.print) {

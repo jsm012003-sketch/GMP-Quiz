@@ -1,4 +1,26 @@
-[
-  "past.json",
-  "expect.json"
-]
+{
+  "terms": [
+    {
+      "key": "fin",
+      "label": "기말고사",
+      "desc": "9~13주차 — Utility · QC · Validation·QA · GMP Inspection · Process Intensification",
+      "files": [
+        "finalterm/wk09.json",
+        "finalterm/wk10.json",
+        "finalterm/wk11.json",
+        "finalterm/wk12.json",
+        "finalterm/wk13.json"
+      ]
+    },
+    {
+      "key": "mid",
+      "label": "중간고사",
+      "desc": "2~7주차 — 지난 범위(작년 기출 + 출제 예상)",
+      "files": [
+        "midterm/past.json",
+        "midterm/expect.json"
+      ],
+      "finalSets": "midterm/final-sets.json"
+    }
+  ]
+}
