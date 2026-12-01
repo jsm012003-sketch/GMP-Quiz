@@ -1,5 +1,21 @@
 # 출제 현황
 
+## 2026.12.01 기말고사 범위 추가 (현재 두 학기 범위로 운영)
+
+기말고사(9~13주차)를 대비해 **학기 범위 전환**을 도입했다. 홈 맨 위 「시험 범위」에서 **기말고사 / 중간고사**를 고르면 그 범위의 단원·모드·기록만 보인다(`questions/index.json` = `{"terms": [...]}`, `js/app.js`의 `TERM_CFG`·`TERM_MODES`·`setTerm`). 오답 노트·회차 기록·공유 시험지는 범위와 상관없이 문항 id로 연결되므로 섞이지 않는다.
+
+- **기말고사**(`questions/finalterm/`, 236문항) — 9~13주차 단권화노트로 새로 출제. 중간 실제 시험 후기를 반영해 난이도를 맞췄다.
+  - 계산은 쉬운 1~2단계로(시험지의 8 %), 제시문형 큰 세트·보기 묶음(ㄱ~ㄹ) 없이 한 문제에 하나(많아야 둘)만 묻는다.
+  - 객관식은 바로 보이는 문항(`diff:1`) 약 45 % · 생각해야 하는 문항(`diff:2`) 약 45 % · 헷갈리는 문항(`diff:3`) 50문항에 5개(`TERM_CFG.fin.diffShare`, compose가 `diff:3`을 비율만큼만 넣음).
+  - 주차별로 풀 수 있는 「주차별 학습」·「주차별 시험지」와 「기말 전범위 모의고사」(9~13주차 50문항)·「완전 미출제」·「기말 계산 모아 풀기」 모드. 모의고사는 주차 순서로 배치하고 주차마다 한 문항 이상(`CALC_WEEKS=[9..13]`) 넣는다.
+  - 9주차 Utility 55 · 10주차 QC 50 · 11주차 Validation·QA 48 · 12주차 GMP Inspection 48 · 13주차 Process Intensification 35. 출제 스크립트는 `tools/finalterm/wkNN.py`(공용 도우미 `tools/finalterm/qlib.py`), 번호는 `wk09-001…`.
+  - 출처 표기 `WK09 단권화노트 N.N (교안 p.N / 녹취 mm:ss)`. 각 노트의 「시험 포인트」·필기 판독·정정을 따랐다.
+- **중간고사**(`questions/midterm/`, 929문항) — 기존 기출 `past.json` 31 + 예상 `expect.json` 898. 파일을 `questions/midterm/`으로 옮겼고(용어집 생성기·archive 포함), 모드(작년 기출·Final 3세트·Max 계산 등)와 기록은 그대로다.
+- compose 수정: 강제 삽입(키워드·계산·고난도)도 요청 문항 수 `n`을 넘지 않도록 `take()`에 상한을 두었다(주차별 계산 삽입이 n을 초과하던 문제).
+
+---
+
+
 ## 2026.10.15 기출 스타일 전면 재구성 (현재 출제 범위)
 
 - **기출** `past.json` 38문항: 작년 2학기 중간고사 1부(3·8·11·12·13·15·17·23·34·36·41·45·48번)와 2부(DoE, capacitance 센서, CTD, QbT/QbD, PAR, ice capacity, PK/PD, 품질·비임상·바이오시밀러, MFDS 허가 주관(단답), 약어 짝, 연구 QMS, 약사법, QC 역할, 데이터 완전성, CLD clonality·expression construct, 세포은행 순서, transferrin, 배지 성분, dialysis 센서, PCA score plot).
