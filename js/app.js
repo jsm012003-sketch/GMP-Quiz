@@ -613,6 +613,7 @@
       return s;
     }
     function take(cands, isReview) {
+      if (picked.length >= n) return false; // 강제 삽입(키워드·계산·고난도)도 요청 문항 수를 넘지 않는다
       let best = null, bestS = -Infinity;
       cands.forEach((q) => {
         if (!allowed(q)) return;
