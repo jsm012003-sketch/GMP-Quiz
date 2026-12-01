@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GLOSSARY = ROOT / 'glossary'
-QDIR = ROOT / 'questions'
+QDIR = ROOT / 'questions' / 'midterm'  # 2026.12.01: 중간고사 범위 용어 문항은 questions/midterm/ 에
 LABELS = ['(가)', '(나)', '(다)', '(라)']
 LETTERS = ['A', 'B', 'C', 'D']
 
