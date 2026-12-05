@@ -144,9 +144,9 @@ python3 -m http.server 8000
 
 홈 맨 위 「시험 범위」에서 **기말고사 / 중간고사**를 고르면 그 범위의 단원·모드·기록만 보입니다(`questions/index.json` = `{"terms": [...]}`). 오답 노트·회차 기록은 범위와 상관없이 문항 id로 연결되어 섞이지 않습니다.
 
-### 기말고사 범위 (`questions/finalterm/`, 236문항)
+### 기말고사 범위 (`questions/finalterm/`, 323문항)
 
-9~13주차 단권화노트로 새로 출제. 중간 실제 시험 후기에 맞춰 난이도를 조절했습니다 — 계산은 쉬운 1~2단계(시험지의 8 %), 제시문형 큰 세트·보기 묶음 없이 한 문제에 하나(많아야 둘)만 묻고, 객관식은 바로 보이는 문항 약 45 % · 생각해야 하는 문항 약 45 % · 헷갈리는 문항 50문항에 5개(`diff` 1·2·3)로 섞습니다.
+9~14주차 단권화노트로 새로 출제. 중간 실제 시험 후기에 맞춰 난이도를 조절했습니다 — 계산은 쉬운 1~2단계(시험지의 8 %), 제시문형 큰 세트·보기 묶음 없이 한 문제에 하나(많아야 둘)만 묻고, 객관식은 바로 보이는 문항 약 45 % · 생각해야 하는 문항 약 45 % · 헷갈리는 문항 50문항에 5개(`diff` 1·2·3)로 섞습니다.
 
 | 주차 | 문항 | 바탕 자료 |
 |---|---|---|
@@ -154,9 +154,10 @@ python3 -m http.server 8000
 | 10주차 | 50 (`finalterm/wk10.json`) | Quality Control — 원료 QC·IPC·출하시험·안정성·EM·시험법 밸리데이션 |
 | 11주차 | 48 (`finalterm/wk11.json`) | Validation·QA — 적격성평가·CQV·V-model·PV·MV·CV·CSV |
 | 12주차 | 48 (`finalterm/wk12.json`) | GMP Inspection — 법령·사전/정기 평가·위반 사례·해외 실사 대응 |
-| 13주차 | 35 (`finalterm/wk13.json`) | Process Intensification — 연속식·퍼퓨전·N-1·크로마토그래피 강화·세포주 |
+| 13주차 | 55 (`finalterm/wk13.json`) | Process Intensification — 연속식·퍼퓨전·N-1·ATF·강화 배양 4종·PAT·크로마토 강화·CSPR·세포주·배지 |
+| 14주차 | 67 (`finalterm/wk14.json`) | 생산개발 최신 트렌드·MSAT — QbD·PAT 센서·RTRT·DoE·MVDA(PCA/PLS)·기술이전·PPQ·CPV·CTD |
 
-「주차별 학습」·「주차별 시험지」로 주차를 골라 풀고, 「기말 전범위 모의고사」(50문항, 주차 순서로 배치, 주차마다 한 문항 이상)·「완전 미출제」·「기말 계산 모아 풀기」도 있습니다. 출제 스크립트는 `tools/finalterm/wkNN.py`(공용 도우미 `qlib.py`), 번호는 `wk09-001…`.
+「주차별 학습」·「주차별 시험지」로 주차를 골라 풀고, 「기말 전범위 모의고사」(9~14주차 50문항, 주차 순서로 배치, 주차마다 한 문항 이상)·「완전 미출제」·「기말 계산 모아 풀기」도 있습니다. 출제 스크립트는 `tools/finalterm/wkNN.py`(공용 도우미 `qlib.py`), 번호는 `wk09-001…`.
 
 ### 중간고사 범위 (`questions/midterm/`, 929문항)
 
@@ -190,7 +191,7 @@ js/app.js               앱 로직(출제 알고리즘·시험지·채점·오�
 js/vendor/              PDF 만들기용 라이브러리(jsPDF 2.5.2, html2canvas 1.4.1 — MIT, LICENSES.txt)
 questions/index.json    불러올 문제 파일 목록
 questions/*.json        단원별 문제(본문)
-questions/finalterm/*.json 기말고사(9~13주차) 문항
+questions/finalterm/*.json 기말고사(9~14주차) 문항
 questions/midterm/*.json  중간고사(기출·예상·용어) 문항
 questions/*/archive/*.json 걸러 낸 문항 보관(출제 안 함, id 예약)
 glossary/*.json         단원별 용어집(용어 정리 문항의 원본)
