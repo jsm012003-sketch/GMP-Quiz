@@ -1,5 +1,16 @@
 # 출제 현황
 
+## 2026.12.05 14주차 추가 · WK13 보강 (기말 범위)
+
+- **14주차**(`finalterm/wk14.json`, 67문항) — WK14 단권화노트(Part A 전재홍 QbD·PAT·DoE·MVDA, Part B 심원일 MSAT·기술이전·PPQ)로 새로 출제. 절별 kw 14-1~14-15.
+  - Part A: QbD 단계(QTPP→…→MSPC), PAT 센서 4종(VCV·Glucose·Turbidity·Exhaust gas), RTRT·정량 모델, Random/OFAT/DoE, DoE 그래프(재현성·제곱항·교호작용)·디자인 스페이스(실패 50 %+센서 오차)·Best point, 2^k·부분요인·교락·해상도 III/IV/V·CCD(CCF)·다중공선성 MLR/PLS, MVDA 전처리(센터링·UV)·PCA(PC1·스코어/로딩·R2X·Hotelling)·배치 트렌드·PLS/OPLS·MODDE.
+  - Part B: 두 MSAT(R&D=Finish·CMO=Start), 공정 흐름 PD→…→TT, 2 L→15,000 L 연쇄(pCO₂↑→base↑→osmolality↑→titer↓), SDM 통계, growth rate(로그 스케일·μ=ln2)·P/V(D⁵)·연속 원심(G-force·Q/Σ), CMO 평가·5-fold·Kick-off(RACI·long lead)·FMEA·PDR/PCS, 파라미터 분류표(N-KPP/KPP/CPP/IPM/IPC/IPT, Spec>AR>OR), PPQ(4M·PPQMP·3배치·PIP)·Devonport·hold time(±30→+30), Post-PPQ·유효숫자(35 vs 35.3)·CPV(Nelson)·CTD(Module 3·유연성)·1분 전 출근 확률.
+  - 쉬운 계산 7개: AU=log(100/10), 2^k+중심점, μ=ln2, 세포 밀도 2⁴배, R2X 합, 부분요인 수, 정규분포 지각일. 보기 묶음은 안 쓰고 한 문제에 하나만 묻는 기말 스타일. `index.json` fin files·`TERM_CFG.fin.calcWeeks=[9..14]`·mock·desc 모두 14주차 반영.
+- **13주차 보강**(`finalterm/wk13.json` 35→55, wk13-036~055) — 오픈북 자료집 3판 §13에서 기존과 겹치지 않는 각도로: Footprint 축소 이유·도입률(변경허가), 배치 수 계산(40→30일), 고농도 뱅킹 23 % 절감·밀폐 플라스크, Batch=바이러스(백신·유전자치료제)·ATF back flush(겔 층)·강화 배양 4종(CFB 50 kDa UF·CP만 bleed), PAT 4 제어 루프·디지털 트윈, 크로마토 한계 3가지·prepacked 밸리데이션 제거, CSPR 계산·DHFR/GS(HT·글루타민)·PTM, 배지 3계열(SCM/SFM/CDM)·제조 여과(0.2 µm 박테리아·0.1 µm 마이코플라즈마·HTST 105 ℃ 바이러스)·CPA, Harvest 원심 규모 2,000~2,500 L.
+- 기말 문제 은행: 9주차 55 · 10주차 50 · 11주차 48 · 12주차 48 · 13주차 55 · 14주차 67 = **323문항**.
+
+---
+
 ## 2026.12.01 기말고사 범위 추가 (현재 두 학기 범위로 운영)
 
 기말고사(9~13주차)를 대비해 **학기 범위 전환**을 도입했다. 홈 맨 위 「시험 범위」에서 **기말고사 / 중간고사**를 고르면 그 범위의 단원·모드·기록만 보인다(`questions/index.json` = `{"terms": [...]}`, `js/app.js`의 `TERM_CFG`·`TERM_MODES`·`setTerm`). 오답 노트·회차 기록·공유 시험지는 범위와 상관없이 문항 id로 연결되므로 섞이지 않는다.

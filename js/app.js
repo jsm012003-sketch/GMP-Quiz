@@ -73,7 +73,7 @@
   //  기말은 중간 실제 시험 후기에 맞춘다 — 계산은 쉬운 1~2단계(시험지의 8 %), 제시문형·보기 묶음(ㄱ~ㄹ) 없이 한 문제에 하나만 묻고,
   //  객관식은 바로 보이는 문항(diff 1) 약 절반 · 생각해야 하는 문항(diff 2) 약 절반 · 헷갈리는 문항(diff 3) 50문항에 5개.
   const TERM_CFG = {
-    fin: { calcMin: 0.08, comboMin: 0, calcWeeks: [9, 10, 11, 12, 13], diffShare: { 1: 0.45, 2: 0.45, 3: 0.1 }, unitWord: '주차' },
+    fin: { calcMin: 0.08, comboMin: 0, calcWeeks: [9, 10, 11, 12, 13, 14], diffShare: { 1: 0.45, 2: 0.45, 3: 0.1 }, unitWord: '주차' },
     mid: { calcMin: 0.12, comboMin: 0.1, calcWeeks: [2, 3, 4, 5, 6, 7], diffShare: null, unitWord: '단원' },
   };
   const TERM_MODES = {
@@ -88,7 +88,7 @@
     fin: {
       study: { label: '주차별 학습', desc: '고르는 즉시 정답·해설·출처 확인 — 주차를 골라 풀기' },
       unitExam: { label: '주차별 시험지', desc: '고른 주차로 4지선다·단답형·OMR·타이머가 있는 시험' },
-      mock: { label: '기말 전범위 모의고사', desc: '9~13주차 전체에서 출제하는 실전 시험 (50문항 · 90분)' },
+      mock: { label: '기말 전범위 모의고사', desc: '9~14주차 전체에서 출제하는 실전 시험 (50문항 · 90분)' },
       calcMix: { label: '기말 계산 모아 풀기', desc: '기말 범위 계산 문항만 (칸마다 채점·풀이)' },
     },
   };
