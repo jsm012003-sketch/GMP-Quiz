@@ -203,6 +203,10 @@
     const u = unitOf(key);
     return u ? u.week : key;
   };
+  // 문항 출처 표시(사용자 요청, 2026.12.08): 작년 기출 → 「기출문제」, 그 밖의 출제 예상 문항 → 「예상문제」
+  const originLabel = (q) => (q && q.past ? '기출문제' : '예상문제');
+  const originTagHTML = (q) => `<span class="origin-tag ${q && q.past ? 'origin-past' : 'origin-expect'}">${originLabel(q)}</span>`;
+  const paperTag = (q, pts) => `${originTagHTML(q)} <span class="pq-tag">(${esc(unitLabel(q.unit))} · ${pts}점)</span>`;
   const unitIndex = (key) => S.allUnits.findIndex((u) => u.key === key);
   const qMeta = (id) => S.qstats[id] || { a: 0, c: 0, last: 0 };
   const hasRecords = () => S.history.length > 0 || Object.keys(S.qstats).length > 0 || Object.keys(S.wrong).length > 0 || !!store.get('active', null);
@@ -422,6 +426,7 @@
           fixed: q.fixedOrder === true, // 「옳은 것의 개수」「㉠~㉣」처럼 보기 순서가 뜻을 갖는 문항은 섞지 않는다
           slide: q.slide === true,
           fam: typeof q.family === 'string' && q.family ? q.family : String(q.id), // 같은 유형·다른 숫자 변형 묶음
+          past: q.origin === '기출' || key.includes('기출') || /^(past|pf)-/.test(String(q.id)), // 기출문제 / 예상문제 표시(2026.12.08)
           ckeys: [],
         };
         labels.forEach((label) => {
@@ -1381,6 +1386,7 @@
   function tagsHTML(q, item) {
     const u = unitOf(q.unit);
     return `
+      <span class="tag ${q.past ? 'tag-past' : 'tag-expect'}">${originLabel(q)}</span>
       <span class="tag tag-unit">${esc(u ? u.week : q.unit)}</span>
       <span class="tag">PART ${PARTS[q.part].roman}</span>
       ${q.type ? `<span class="tag">${esc(q.type)}</span>` : ''}
@@ -1699,7 +1705,7 @@
 
   function examQuestionHTML(it, i, q) {
     const pts = pointsOf(q);
-    const stem = `<p class="pq-stem"><span class="pq-no">${i + 1}.</span> ${rich(q.question)} <span class="pq-tag">(${esc(unitLabel(q.unit))} · ${pts}점)</span>
+    const stem = `<p class="pq-stem"><span class="pq-no">${i + 1}.</span> ${rich(q.question)} ${paperTag(q, pts)}
       <button type="button" class="unsure-btn no-print" data-action="unsure" data-i="${i}" aria-pressed="${!!it.unsure}" title="헷갈린 문항 표시 — 채점 후 모아 볼 수 있음">${it.unsure ? '★ 헷갈림' : '☆ 헷갈림'}</button></p>`;
     if (isShort(q)) {
       return `
@@ -2035,7 +2041,7 @@
   function printQuestionHTML(it, i, q) {
     return `
       <div class="pq">
-        <p class="pq-stem"><span class="pq-no">${i + 1}.</span> ${rich(q.question)} <span class="pq-tag">(${esc(unitLabel(q.unit))} · ${pointsOf(q)}점)</span></p>
+        <p class="pq-stem"><span class="pq-no">${i + 1}.</span> ${rich(q.question)} ${paperTag(q, pointsOf(q))}</p>
         ${boxHTML(q)}
         ${isShort(q) ? (q.subs ? q.subs.map((sb, k) => `<p class="print-short">${k + 1}) ${esc(sb.label)}: <span></span></p>`).join('') : '<p class="print-short">답: <span></span></p>') : isEssay(q) ? '<div class="print-lines"></div>' : `<ol class="pq-choices print-choices">${it.order.map((orig, disp) => `
           <li><span class="cnum">${CIRCLED[disp]}</span><span>${rich(q.choices[orig])}</span></li>`).join('')}</ol>`}
@@ -2059,7 +2065,7 @@
     const expList = set.items.map((it, i) => {
       const q = S.qById.get(it.id);
       const ans = keyText(q, it);
-      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
+      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originLabel(q)} · ${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
     }).join('');
 
     $view.innerHTML = `
@@ -2363,7 +2369,7 @@
           await band(set.items.map((it, i) => {
             const q = S.qById.get(it.id);
             const ans = keyText(q, it);
-            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
+            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originLabel(q)} · ${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
           }));
         }
       }
@@ -2519,7 +2525,7 @@
     const pending = isEssay(q) && it.self == null;
     const mark = pending ? '<span class="red-mark mark-wait" aria-label="채점 대기">?</span>'
       : (ok ? '<span class="red-mark mark-o" aria-label="맞음"></span>' : '<span class="red-mark mark-slash" aria-label="틀림"></span>');
-    const stem = `<p class="pq-stem"><span class="pq-no">${mark}${i + 1}.</span> ${rich(q.question)} <span class="pq-tag">(${esc(unitLabel(q.unit))} · ${pointsOf(q)}점)</span>${it.unsure ? ' <span class="unsure-tag">★ 헷갈림</span>' : ''}</p>`;
+    const stem = `<p class="pq-stem"><span class="pq-no">${mark}${i + 1}.</span> ${rich(q.question)} ${paperTag(q, pointsOf(q))}${it.unsure ? ' <span class="unsure-tag">★ 헷갈림</span>' : ''}</p>`;
     if (isShort(q)) {
       return `
         <div class="pq graded ${ok ? 'is-ok' : 'is-bad'}" id="pq-${i}">

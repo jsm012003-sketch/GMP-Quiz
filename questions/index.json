@@ -3,14 +3,15 @@
     {
       "key": "fin",
       "label": "기말고사",
-      "desc": "9~14주차 — Utility · QC · Validation·QA · GMP Inspection · Process Intensification · QbD·MSAT",
+      "desc": "9~14주차 — Utility · QC · Validation·QA · GMP Inspection · Process Intensification · QbD·MSAT + 작년 중간고사 기출 중 기말 범위 28문항",
       "files": [
         "finalterm/wk09.json",
         "finalterm/wk10.json",
         "finalterm/wk11.json",
         "finalterm/wk12.json",
         "finalterm/wk13.json",
-        "finalterm/wk14.json"
+        "finalterm/wk14.json",
+        "finalterm/past.json"
       ]
     },
     {

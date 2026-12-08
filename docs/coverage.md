@@ -1,5 +1,11 @@
 # 출제 현황
 
+## 2026.12.08 기출/예상 표시 · 작년 기출 28문항 기말 범위에 추가
+
+- 모든 문항에 「기출문제」(작년 중간고사 기출 원문)·「예상문제」(출제 예상) 표시 — 학습 카드·시험지·인쇄·채점지·해설.
+- `questions/finalterm/past.json`(pf-001~028): 자료집 3판 부록 5가 9~14주차 절에 대응시킨 기출 — 9주차 1(CIP) · 10주차 1(QC 역할) · 11주차 4(PIC/S·용수 PQ Phase I·HVAC IQ·데이터 완전성) · 12주차 2(허가 주관 부서·약사법 위계) · 13주차 10(CLD·Seed train·여과 구분·Perfusion-TFF·DBC·Clonality·Expression construct·RCB→UBH·Transferrin·Hydrolysate) · 14주차 10(QbT/QbD·센서 2·Dialysis·외삽 2·PAR·데이터 분석 4단계·PCA 스코어 플롯·CTD).
+- 기말 문제 은행: 323 + 기출 28 = **351문항**.
+
 ## 2026.12.05 14주차 추가 · WK13 보강 (기말 범위)
 
 - **14주차**(`finalterm/wk14.json`, 67문항) — WK14 단권화노트(Part A 전재홍 QbD·PAT·DoE·MVDA, Part B 심원일 MSAT·기술이전·PPQ)로 새로 출제. 절별 kw 14-1~14-15.
