@@ -115,3 +115,23 @@ class Bank:
         print(path.name, len(self.qs), "문항", "diff", dict(Counter(q["diff"] for q in self.qs)),
               "part", dict(Counter(q["part"] for q in self.qs)), "계산", sum(q["type"] == "계산" for q in self.qs),
               "정답", dict(Counter(q.get("answer") for q in self.qs if "answer" in q)))
+
+
+def append(bank):
+    """bank.qs를 기존 wkNN.json 뒤에 덧붙인다(기존 문항·순서 유지, id 중복·지문 노출 검사)."""
+    for p in bank.check():
+        print("확인:", p)
+    path = OUT / f"wk{bank.week_no:02d}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    existing = {q["id"] for q in data["questions"]}
+    added = 0
+    for q in bank.qs:
+        assert q["id"] not in existing, q["id"]
+        data["questions"].append(q)
+        existing.add(q["id"])
+        added += 1
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    from collections import Counter
+    print(path.name, "총", len(data["questions"]), "(+%d)" % added,
+          "diff", dict(Counter(q["diff"] for q in data["questions"])),
+          "계산", sum(q["type"] == "계산" for q in data["questions"]))
