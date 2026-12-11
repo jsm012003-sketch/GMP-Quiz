@@ -1439,16 +1439,16 @@
    "diff": 2,
    "question": "Validation과 Verification의 구분으로 옳은 것은?",
    "choices": [
-    "Verification이 미래 성능을 보증하고, Validation이 과거 결과를 확인한다",
-    "둘 다 설비·유틸리티를 대상으로 하는 적격성평가의 다른 이름이다",
-    "약전에 실린 시험법도 전체 Validation을 새로 해야 한다",
+    "Verification이 미래 성능을 미리 보증하고, Validation이 이미 나온 결과를 사후 확인한다",
+    "둘 다 설비·유틸리티를 대상으로 하는 적격성평가(Qualification)의 다른 이름일 뿐이다",
+    "약전에 수재된 시험법도 Verification으로 갈음할 수 없어 전체 Validation을 새로 한다",
     "Validation은 미래의 성능을 보증하는 활동이고, Verification은 현재·과거의 결과를 확인하는 활동이다(약전 수재 시험법은 Verification)"
    ],
    "answer": 4,
    "explanation": "**Validation = 미래, Verification = 현재·과거.** 약전에 수재된 시험법은 Verification으로 갈음한다. 선행 순서는 교정 → 적격성평가 → CSV → PV이다.",
    "choiceNotes": [
-    "틀리다 — 거꾸로이다. 미래 보증이 Validation이다.",
-    "틀리다 — 적격성평가(Qualification)는 설비·유틸리티 대상이고, Validation은 공정 대상이다.",
+    "틀리다 — 미래 보증이 Validation, 현재·과거 확인이 Verification으로 서로 뒤바뀌었다.",
+    "틀리다 — 적격성평가는 설비·유틸리티 대상이고, Validation은 공정을 대상으로 한다.",
     "틀리다 — 약전 수재 시험법은 Verification으로 갈음할 수 있다.",
     "옳다 — Validation = 미래, Verification = 현재·과거. 약전에 실린 시험법은 Verification으로 갈음한다."
    ],
@@ -1460,7 +1460,8 @@
    "tags": [
     "Validation",
     "Verification"
-   ]
+   ],
+   "family": "wk11-006"
   },
   {
    "id": "wk11-057",
@@ -1494,7 +1495,8 @@
     "V-model",
     "URS",
     "PQ"
-   ]
+   ],
+   "family": "wk11-009"
   },
   {
    "id": "wk11-058",
@@ -1528,7 +1530,8 @@
     "FAT",
     "SAT",
     "적격성평가"
-   ]
+   ],
+   "family": "wk11-015"
   },
   {
    "id": "wk11-059",
@@ -1562,7 +1565,8 @@
     "공정 밸리데이션",
     "예측적",
     "동시적"
-   ]
+   ],
+   "family": "wk11-025"
   },
   {
    "id": "wk11-060",
@@ -1596,7 +1600,8 @@
     "HVAC",
     "OQ",
     "PQ"
-   ]
+   ],
+   "family": "wk11-041"
   },
   {
    "id": "wk11-061",
@@ -1628,7 +1633,8 @@
    "tags": [
     "CSV",
     "Input-Output"
-   ]
+   ],
+   "family": "wk11-046"
   }
  ]
 }
