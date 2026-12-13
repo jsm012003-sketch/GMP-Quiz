@@ -1888,6 +1888,41 @@
     "WFI 제조",
     "여과 트렌드"
    ]
+  },
+  {
+   "id": "wk09-072",
+   "type": "연결",
+   "part": 2,
+   "lec": 9,
+   "kw": "9-3",
+   "diff": 3,
+   "question": "무균의약품 청정 등급별 생균 허용 기준(Annex 1, cfu/m³)의 연결로 옳은 것은?",
+   "choices": [
+    "Grade A 1 미만 · Grade B 5 · Grade C 50 · Grade D 100",
+    "Grade A 10 · Grade B 100 · Grade C 200 · Grade D 500",
+    "Grade A 1 미만 · Grade B 10 · Grade C 100 · Grade D 200",
+    "Grade A 1 미만 · Grade B 10 · Grade C 200 · Grade D 100"
+   ],
+   "answer": 3,
+   "explanation": "**생균 허용 기준(Annex 1): A < 1, B 10, C 100, D 200 cfu/m³.** 등급이 낮아질수록 한 자릿수씩 커지고, A만 사실상 검출되지 않아야 한다.",
+   "choiceNotes": [
+    "틀리다 — B·C·D 숫자를 절반으로 낮춘 값이다. 실제는 10·100·200이다.",
+    "틀리다 — 한 등급씩 밀려 A에 B의 값을 붙였다. A는 1 미만이다.",
+    "옳다 — 교안 값 그대로이다. A < 1, B 10, C 100, D 200 cfu/m³.",
+    "틀리다 — C와 D를 뒤바꿨다. C 100, D 200이 맞다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 Final판 v4 §9 · WK09 교과서판",
+   "concepts": [
+    "Annex 1",
+    "청정 등급",
+    "생균 기준"
+   ],
+   "tags": [
+    "Annex 1",
+    "청정 등급",
+    "생균 기준"
+   ],
+   "swap": true
   }
  ]
 }

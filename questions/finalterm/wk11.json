@@ -1635,6 +1635,114 @@
     "Input-Output"
    ],
    "family": "wk11-046"
+  },
+  {
+   "id": "wk11-062",
+   "type": "연결",
+   "part": 2,
+   "lec": 11,
+   "kw": "11-1",
+   "diff": 2,
+   "question": "EU GMP 부속서(Annex)와 대상의 연결로 옳지 않은 것은?",
+   "choices": [
+    "Annex 15는 적격성평가와 밸리데이션을 다루며 국내 별표 13에 대응한다",
+    "Annex 11은 컴퓨터화 시스템을 다루며 국내 별표 9에 대응한다",
+    "Annex 11은 적격성평가·밸리데이션을, Annex 15는 컴퓨터화 시스템을 다룬다",
+    "개정 Annex 15는 컴퓨터화 시스템 부분을 Annex 11과 연결하도록 했다"
+   ],
+   "answer": 3,
+   "explanation": "**Annex 11 = 컴퓨터화 시스템(국내 별표 9), Annex 15 = 적격성평가·밸리데이션(국내 별표 13).** 둘의 대상을 맞바꾸면 안 된다.",
+   "choiceNotes": [
+    "옳은 진술 — 맞다. Annex 15 = 적격성평가·밸리데이션, 국내 별표 13.",
+    "옳은 진술 — 맞다. Annex 11 = 컴퓨터화 시스템, 국내 별표 9.",
+    "틀린 진술(정답) — 둘을 맞바꾼 진술이다. Annex 11 = 컴퓨터화 시스템, Annex 15 = 적격성평가·밸리데이션이다.",
+    "옳은 진술 — 맞다. 개정 Annex 15가 Annex 11·ICH Q8~Q11을 함께 연결했다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 Final판 v4 §11 · WK11 교과서판",
+   "concepts": [
+    "Annex 11",
+    "Annex 15",
+    "별표 13"
+   ],
+   "tags": [
+    "Annex 11",
+    "Annex 15",
+    "별표 13"
+   ],
+   "swap": true
+  },
+  {
+   "id": "wk11-063",
+   "type": "연결",
+   "part": 2,
+   "lec": 11,
+   "kw": "11-6",
+   "diff": 2,
+   "question": "ICH 품질 가이드라인과 주제의 연결로 옳은 것은?",
+   "choices": [
+    "Q9는 품질위험관리(QRM), Q10은 의약품 품질시스템(PQS)이다",
+    "Q9는 의약품 품질시스템(PQS), Q10은 품질위험관리(QRM)이다",
+    "Q9는 제제 개발(Pharmaceutical Development), Q10은 원료의약품 개발이다",
+    "Q9와 Q10은 모두 규격(Specifications)을 정하는 가이드라인이다"
+   ],
+   "answer": 1,
+   "explanation": "**ICH Q8 제제 개발 · Q9 품질위험관리(QRM) · Q10 의약품 품질시스템(PQS) · Q11 원료의약품.** QbD 축은 Q8·Q9·Q10이다.",
+   "choiceNotes": [
+    "옳다 — 맞다. Q9 = QRM, Q10 = PQS.",
+    "틀리다 — 둘을 맞바꿨다. Q9 = QRM, Q10 = PQS이다.",
+    "틀리다 — 그것은 Q8과 Q11이다. Q9 = QRM, Q10 = PQS이다.",
+    "틀리다 — 규격은 Q6A·Q6B이다. Q9 = QRM, Q10 = PQS이다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 Final판 v4 §11 · WK11 교과서판",
+   "concepts": [
+    "ICH Q9",
+    "ICH Q10",
+    "QRM",
+    "PQS"
+   ],
+   "tags": [
+    "ICH Q9",
+    "ICH Q10",
+    "QRM",
+    "PQS"
+   ],
+   "swap": true
+  },
+  {
+   "id": "wk11-064",
+   "type": "연결",
+   "part": 2,
+   "lec": 11,
+   "kw": "11-6",
+   "diff": 2,
+   "question": "공정 밸리데이션 용어와 뜻의 연결로 옳은 것은?",
+   "choices": [
+    "Concurrent는 상업 생산 중 지속 검증(CPV), Ongoing은 부득이 판매하며 하는 검증이다",
+    "Concurrent는 생산 전 연속 3배치를 모두 적합 확인하는 예측적 방식이다",
+    "Ongoing은 허가 전 단 1배치로 끝내는 회고적 방식이다",
+    "Concurrent는 부득이 제조·판매하며 검증하는 것, Ongoing(Continued)은 상업 생산 중 지속 검증(CPV)이다"
+   ],
+   "answer": 4,
+   "explanation": "**Concurrent(동시적) = 부득이해 제조·판매하며 검증, Ongoing/Continued(지속적) = 상업 생산 중 계속 감시(CPV).** 교안은 Ongoing으로 적었으나 규정 용어는 Concurrent이다.",
+   "choiceNotes": [
+    "틀리다 — 둘을 맞바꿨다. 판매하며 하는 것이 Concurrent이다.",
+    "틀리다 — 그것은 Prospective(예측적)이다. Concurrent는 판매하며 하는 방식이다.",
+    "틀리다 — Ongoing은 상업 생산 내내 이어지는 지속 검증(CPV)이다.",
+    "옳다 — 맞다. Concurrent = 동시적(판매하며), Ongoing/Continued = 지속적(CPV)."
+   ],
+   "source": "GMP 오픈북 자료집 기말 Final판 v4 §11 · WK11 교과서판",
+   "concepts": [
+    "Concurrent validation",
+    "Ongoing",
+    "CPV"
+   ],
+   "tags": [
+    "Concurrent validation",
+    "Ongoing",
+    "CPV"
+   ],
+   "swap": true,
+   "family": "wk11-025"
   }
  ]
 }

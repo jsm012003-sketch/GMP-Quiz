@@ -2346,6 +2346,110 @@
     "CPV"
    ],
    "family": "wk14-064"
+  },
+  {
+   "id": "wk14-076",
+   "type": "연결",
+   "part": 2,
+   "lec": 14,
+   "kw": "14-13",
+   "diff": 2,
+   "question": "공정 변수 CPP와 품질 특성 CQA의 연결로 옳은 것은?",
+   "choices": [
+    "CPP는 바뀌면 품질을 흔드는 입력(공정 변수), CQA는 반드시 맞춰야 하는 출력(품질 특성)이다",
+    "CPP는 반드시 맞춰야 하는 출력(품질 특성), CQA는 조절하는 입력(공정 변수)이다",
+    "CPP와 CQA 모두 실험자가 설정하는 입력 변수이다",
+    "CPP는 모니터링만 하는 비핵심 변수, CQA는 성능 지표이다"
+   ],
+   "answer": 1,
+   "explanation": "**CPP(Critical Process Parameter) = 바뀌면 CQA를 흔드는 입력(공정 변수), CQA(Critical Quality Attribute) = 반드시 맞춰야 하는 출력(품질 특성).** 예: pH는 CPP, titer는 CQA.",
+   "choiceNotes": [
+    "옳다 — 맞다. CPP = 입력(핵심 공정 변수), CQA = 출력(핵심 품질 특성).",
+    "틀리다 — 둘을 맞바꿨다. CPP가 입력, CQA가 출력이다.",
+    "틀리다 — CQA는 결과로 확인하는 출력(품질 특성)이다.",
+    "틀리다 — CPP는 품질에 영향을 주어 엄격히 관리하는 핵심 변수이다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 Final판 v4 §14 · WK14 교과서판",
+   "concepts": [
+    "CPP",
+    "CQA"
+   ],
+   "tags": [
+    "CPP",
+    "CQA"
+   ],
+   "swap": true
+  },
+  {
+   "id": "wk14-077",
+   "type": "연결",
+   "part": 2,
+   "lec": 14,
+   "kw": "14-15",
+   "diff": 2,
+   "question": "허가 신청 문서 CTD의 모듈과 내용의 연결로 옳지 않은 것은?",
+   "choices": [
+    "Module 3은 품질(Quality) 자료로 MSAT가 작성한다",
+    "Module 4는 비임상(안전성) 시험 자료이다",
+    "Module 4는 임상(유효성), Module 5는 비임상(안전성) 자료이다",
+    "Module 5는 임상(유효성) 시험 자료이다"
+   ],
+   "answer": 3,
+   "explanation": "**CTD: Module 3 품질 · Module 4 비임상(안전성) · Module 5 임상(유효성).** 4와 5(비임상·임상)를 맞바꾸지 않는다.",
+   "choiceNotes": [
+    "옳은 진술 — 맞다. Module 3 = Quality, MSAT 작성.",
+    "옳은 진술 — 맞다. Module 4 = 비임상(안전성).",
+    "틀린 진술(정답) — 둘을 맞바꾼 진술이다. Module 4 = 비임상(안전성), Module 5 = 임상(유효성)이다.",
+    "옳은 진술 — 맞다. Module 5 = 임상(유효성)."
+   ],
+   "source": "GMP 오픈북 자료집 기말 Final판 v4 §14 · WK14 교과서판",
+   "concepts": [
+    "CTD",
+    "Module 4",
+    "Module 5"
+   ],
+   "tags": [
+    "CTD",
+    "Module 4",
+    "Module 5"
+   ],
+   "swap": true
+  },
+  {
+   "id": "wk14-078",
+   "type": "연결",
+   "part": 2,
+   "lec": 14,
+   "kw": "14-1",
+   "diff": 2,
+   "question": "QbD 수행 단계를 순서대로 바르게 나열한 것은?",
+   "choices": [
+    "CQA → QTPP → Risk Assessment → Control Strategy → Design Space",
+    "QTPP → CQA → Risk Assessment → Design Space → Control Strategy",
+    "QTPP → Risk Assessment → CQA → Control Strategy → Design Space",
+    "QTPP → CQA → Design Space → Risk Assessment → Control Strategy"
+   ],
+   "answer": 2,
+   "explanation": "**QbD: QTPP → CQA → Risk Assessment → Design Space → Control Strategy(→ MSPC).** 결론(QTPP)을 먼저 정하고 거꾸로 설계한다. 앞단(QTPP·CQA·위험평가)이 가장 중요하다.",
+   "choiceNotes": [
+    "틀리다 — QTPP와 CQA, Design Space와 Control Strategy의 앞뒤를 바꿨다. QTPP가 먼저이다.",
+    "옳다 — 맞다. 목표(QTPP)에서 출발해 CQA·위험평가·Design Space·관리 전략으로 간다.",
+    "틀리다 — CQA와 Risk Assessment 순서가 바뀌었다. CQA가 위험평가보다 먼저이다.",
+    "틀리다 — Risk Assessment는 Design Space보다 먼저이다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 Final판 v4 §14 · WK14 교과서판",
+   "concepts": [
+    "QbD",
+    "QTPP",
+    "CQA"
+   ],
+   "tags": [
+    "QbD",
+    "QTPP",
+    "CQA"
+   ],
+   "swap": true,
+   "family": "wk14-003"
   }
  ]
 }
