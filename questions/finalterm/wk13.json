@@ -1122,7 +1122,7 @@
    "lec": 13,
    "kw": "13-4",
    "diff": 2,
-   "question": "전후 공정에 10일이 걸리는 공장에서 배양 기간을 40일에서 30일로 줄였다. 1년(365일) 가동 시 연간 배치 수는 약 몇 회에서 몇 회로 느는가? (한 배치 = 배양 + 전후 공정, 소수 첫째 자리)",
+   "question": "전후 공정에 10일이 걸리는 공장에서 배양 기간을 40일에서 30일로 줄였다. 1년(365일) 가동 시 연간 배치 수는 약 몇 회에서 몇 회로 느는가? (소수 첫째 자리)",
    "format": "short",
    "explanation": "**40일 공정: 365 ÷ (40+10) = 7.3회 → 30일 공정: 365 ÷ (30+10) = 9.1회.** 배양이 전체 시간의 대부분이라 배양 단축이 연간 배치 수를 늘린다 — seed train intensification의 동기이다. 흔한 실수: 전후 공정 10일을 빼먹고 365 ÷ 40, 365 ÷ 30으로 계산.",
    "source": "GMP 오픈북 자료집 3판 §13.2 (교안 p.14)",
@@ -1136,25 +1136,28 @@
    ],
    "subs": [
     {
-     "label": "40일 공정의 연간 배치 수 (회)",
+     "label": "배양 40일일 때 연간 배치 수 (회)",
      "num": 7.3,
+     "tol": 0.02,
      "answers": [
       "7.3",
-      "7.3회"
-     ],
-     "tol": 0.05
+      "7.3회",
+      "약 7.3회"
+     ]
     },
     {
-     "label": "30일 공정의 연간 배치 수 (회)",
+     "label": "배양 30일일 때 연간 배치 수 (회)",
      "num": 9.1,
+     "tol": 0.02,
      "answers": [
       "9.1",
-      "9.1회"
-     ],
-     "tol": 0.05
+      "9.1회",
+      "약 9.1회"
+     ]
     }
    ],
    "answers": [
+    "1) 7.3회  2) 9.1회",
     "7.3회 → 9.1회"
    ]
   },
@@ -1459,7 +1462,7 @@
    "lec": 13,
    "kw": "13-20",
    "diff": 2,
-   "question": "퍼퓨전 속도 P = 1 VVD(하루에 리액터 부피의 1배 교체), 세포 농도 VCD = 50 × 10⁶ cells/mL일 때 CSPR(= P ÷ VCD)은 몇 pL/cell/day인가?",
+   "question": "퍼퓨전 속도 P = 1 VVD(하루에 리액터 부피의 1배 교체), 세포 농도 VCD = 50 × 10⁶ cells/mL일 때 CSPR은 몇 pL/cell/day인가?",
    "format": "short",
    "answers": [
     "20",
@@ -1468,7 +1471,7 @@
    ],
    "num": 20,
    "tol": 0.05,
-   "explanation": "**CSPR = P ÷ VCD = 1 VVD ÷ (50 × 10⁶ cells/mL) = 20 pL/cell/day.** (1 VVD = 1 mL 배지/mL 배양/day = 10¹² pL ÷ 50 × 10⁶ cells = 2 × 10⁴ pL... 단위 정리하면 20 pL/cell/day.) CSPRmin은 약 10~20이고, 낮을수록 배지 사용량이 줄지만 영양 한계와 교환 관계이다.",
+   "explanation": "**CSPR = P ÷ VCD = 1 mL/mL/day ÷ (50 × 10⁶ cells/mL) = 2 × 10⁻⁸ mL/cell/day = 20 pL/cell/day.** (1 mL = 10⁹ pL.) CSPRmin은 약 10~20이고, 낮을수록 배지 사용량이 줄지만 영양 한계에 가까워진다. 흔한 실수: mL → pL 환산(× 10⁹)을 빠뜨리거나 P와 VCD를 거꾸로 나눈다.",
    "source": "GMP 오픈북 자료집 3판 §13.9 (교안 p.70대)",
    "concepts": [
     "CSPR",
@@ -1808,23 +1811,24 @@
    "lec": 13,
    "kw": "13-9",
    "diff": 3,
-   "question": "퍼퓨전에서 하루 교체량 P = 1 VVD(리액터 부피의 1배/일), 생존세포밀도 VCD = 50 × 10⁶ cells/mL일 때 CSPR(pL/cell/day)은 얼마인가?",
+   "question": "퍼퓨전에서 하루 교체량 P = 2 VVD(리액터 부피의 2배/일), 생존세포밀도 VCD = 80 × 10⁶ cells/mL일 때 CSPR(pL/cell/day)은 얼마인가?",
    "format": "short",
    "answers": [
-    "20",
-    "20 pL/cell/day",
-    "20pL"
+    "25",
+    "25 pL/cell/day",
+    "25pL"
    ],
-   "num": 20,
+   "num": 25,
    "tol": 0.05,
-   "explanation": "**CSPR = P ÷ VCD = 1 mL/mL/day ÷ (50 × 10⁶ cells/mL) = 2 × 10⁻⁸ mL/cell/day = 20 pL/cell/day.** CSPRmin은 약 10~20 pL/cell/day. CSPR이 낮을수록 배지를 적게 쓰지만 영양 한계에 가까워진다.",
+   "explanation": "**CSPR = P ÷ VCD = 2 mL/mL/day ÷ (80 × 10⁶ cells/mL) = 2.5 × 10⁻⁸ mL/cell/day = 25 pL/cell/day.** (1 mL = 10⁹ pL.) 흔한 실수: VVD를 1로 두고 계산(12.5), 또는 pL 환산을 빠뜨림.",
    "source": "GMP 오픈북 자료집 3판 §13 · WK13 단권화노트.9",
    "concepts": [
     "CSPR"
    ],
    "tags": [
     "CSPR"
-   ]
+   ],
+   "family": "wk13-048"
   },
   {
    "id": "wk13-060",
