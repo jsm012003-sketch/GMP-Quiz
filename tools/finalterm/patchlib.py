@@ -10,6 +10,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "questions" / "finalterm"
 NEG = re.compile(r"(옳지 않은|틀린|잘못된|적절하지 않은|알맞지 않은|해당하지 않는|아닌 것|관련이 없는|보기 어려운)")
+LABEL = re.compile(r"^(?:(?:틀린 진술\(정답\)|옳은 진술|틀리다|옳다) — )+")
 _files = {}
 _index = {}
 
@@ -41,6 +42,7 @@ def set_q(qid, question=None, opts=None, exp=None, order=None):
         texts, notes = [], []
         for k in order:
             t, n = opts[k]
+            n = LABEL.sub("", n)  # 이미 붙은 머리말은 떼고 다시 붙인다(겹침 방지)
             if k == 0:
                 pre = "틀린 진술(정답) — " if neg else "옳다 — "
             else:
