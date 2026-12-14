@@ -1999,7 +1999,8 @@
     "Harvest",
     "원심분리"
    ],
-   "swap": true
+   "swap": true,
+   "family": "wk13-019"
   }
  ]
 }
