@@ -1607,7 +1607,7 @@
    "choiceNotes": [
     "틀리다 — 역할이 거꾸로이다. KPP = 성능, CPP = 품질이다.",
     "옳다 — K = Key(성능), C = Critical(품질). 둘 다 Non이 안 붙어 Action Range를 갖는다.",
-    "틀리다 — Critical이 붙은 CPP는 OR·AR에 Specification까지 갖는다.",
+    "틀리다 — KPP·CPP 모두 운전범위(OR)에 조치범위(AR)까지 둔다. 규격(Spec)이 더해지는 것은 출력 쪽 CIPC·CIPT이다.",
     "틀리다 — CPP는 품질에 영향을 주는 핵심 인자로 가장 엄격히 관리한다."
    ],
    "source": "WK14 단권화노트 10.6 (교안 pt2 p.24, 녹취 47:35~48:07)",
@@ -2450,6 +2450,73 @@
    ],
    "swap": true,
    "family": "wk14-003"
+  },
+  {
+   "id": "wk14-079",
+   "type": "연결",
+   "part": 2,
+   "lec": 14,
+   "kw": "14-11",
+   "diff": 3,
+   "question": "공정 운전 범위를 가리키는 용어에 대한 설명으로 옳은 것은?",
+   "choices": [
+    "NOR(정상 운전 범위)은 PAR보다 넓게 잡는 운전 범위다",
+    "PAR은 다른 변수를 고정하고 한 변수만 움직여 입증한 범위다",
+    "Set point는 운전에서 가장 넓은 허용 구간을 뜻한다",
+    "규격(Specification)은 운전 범위 가운데 가장 좁다"
+   ],
+   "answer": 2,
+   "explanation": "**PAR = 한 변수만 움직여 품질이 만족됨을 입증한 허용 범위, NOR = 평소 운전하는 그보다 좁은 범위, Set point = 한 점.** 범위 넓이는 규격(Spec)이 가장 넓다(Spec > AR > OR).",
+   "choiceNotes": [
+    "틀리다 — NOR은 평소 운전하는 더 좁은 범위다. PAR이 더 넓다.",
+    "옳다 — 한 인자만 변화시켜 품질이 유지됨을 입증한 범위가 PAR이다.",
+    "틀리다 — Set point는 한 점(설정값)이다.",
+    "틀리다 — 규격이 가장 넓다(Spec > AR > OR). 실제 운전은 가장 좁은 범위로 관리한다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 v13 §14 · WK14 교과서판",
+   "concepts": [
+    "PAR",
+    "NOR"
+   ],
+   "tags": [
+    "PAR",
+    "NOR"
+   ]
+  },
+  {
+   "id": "wk14-080",
+   "type": "연결",
+   "part": 2,
+   "lec": 14,
+   "kw": "14-13",
+   "diff": 3,
+   "question": "공정 출력(output) 항목과 관리 범위의 연결로 옳지 않은 것은?",
+   "choices": [
+    "IPC(시험으로 바로 결과를 확인)는 OR + AR로 관리한다",
+    "CIPC·CIPT(Critical이 붙은 출력)는 OR + AR에 제품 규격(Spec)까지 더해 관리한다",
+    "IPM(단순 모니터링 항목)은 운전범위·조치범위(OR + AR)로 관리한다",
+    "IPT(일정 기간 뒤 확인, 예: 오염 검사)는 OR + AR로 관리한다"
+   ],
+   "answer": 3,
+   "explanation": "**IPM은 단순 모니터링이라 기대범위(ER)만 둔다.** OR + AR = IPC·IPT, 규격까지 더하는 것은 Critical(CIPC·CIPT)이다.",
+   "choiceNotes": [
+    "옳은 진술 — IPC는 운전·조치 범위로 관리한다.",
+    "옳은 진술 — Critical이 붙으면 규격이 추가된다.",
+    "틀린 진술(정답) — IPM은 단순 모니터링이라 기대범위(ER)만 둔다. OR + AR로 보는 것은 IPC·IPT이다.",
+    "옳은 진술 — IPT도 운전·조치 범위로 관리한다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 v13 §14 · WK14 교과서판",
+   "concepts": [
+    "IPM",
+    "IPC",
+    "CIPC"
+   ],
+   "tags": [
+    "IPM",
+    "IPC",
+    "CIPC"
+   ],
+   "swap": true
   }
  ]
 }
