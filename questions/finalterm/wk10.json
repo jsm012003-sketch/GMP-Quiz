@@ -552,17 +552,17 @@
    "question": "ICH Q6B 규격 항목 가운데 완제의약품(DP)에는 있고 원료의약품(DS)에는 없는 것은?",
    "choices": [
     "확인(Identity)",
-    "일반시험(General tests — 주사제의 이물·미립자·실용량 등)",
+    "일반시험(General tests)",
     "역가(Potency)",
     "순도와 불순물(Purity and impurities)"
    ],
    "answer": 2,
    "explanation": "**DS: 성상·확인·순도와 불순물·역가·함량 / DP: 여기에 일반시험(General tests)과 특수 제형 추가 시험.** 그래서 허가보고서의 DP 시험항목에는 '주사제 관련 시험(불용성미립자·불용성이물·실용량)'과 무균이 붙는다.",
    "choiceNotes": [
-    "틀리다 — 확인은 DS·DP 공통 항목이다.",
-    "옳다 — DP 규격은 DS 항목에 General tests와 특수 제형 추가 시험이 붙는다. 주사제 일반시험은 충전된 제품에 적용한다.",
-    "틀리다 — 역가도 DS·DP 공통이다.",
-    "틀리다 — 순도·불순물도 DS·DP 공통이다. DS에서는 공정 유래·제품 유래 불순물로 나눈다."
+    "틀리다 — DS·DP 모두 있는 항목이다.",
+    "옳다 — 주사제의 이물·미립자·실용량 같은 완제(DP) 제형 시험으로, 원료(DS)에는 없다.",
+    "틀리다 — DS·DP 모두 있는 항목이다.",
+    "틀리다 — DS·DP 모두 있는 항목이다."
    ],
    "source": "WK10 복습자료 8.1~8.2 (교안 p.30, p.34)",
    "concepts": [
@@ -1498,20 +1498,20 @@
    "lec": 10,
    "kw": "10-19",
    "diff": 2,
-   "question": "항체 완제의약품 출하시험 항목과 시험법의 연결로 옳지 않은 것은?",
+   "question": "항체 완제의약품 출하시험 항목과 분석법의 짝으로 옳지 않은 것은?",
    "choices": [
-    "순도 – Peptide mapping",
-    "함량 – UV 분광광도계",
-    "엔도톡신 – LAL test",
-    "불용성 미립자 – HIAC"
+    "함량 – UV 분광광도계(280 nm)",
+    "확인(1차 구조) – Peptide mapping",
+    "순도(절단체) – CE-SDS",
+    "전하변이체 – SE-HPLC"
    ],
-   "answer": 1,
-   "explanation": "**Peptide mapping은 확인시험, 순도는 SE-HPLC·IE-HPLC·CE-SDS.** CoA 항목: 성상(육안)·pH·삼투압·Sterility(무균시험)·Endotoxin(LAL)·불용성 이물(육안)·불용성 미립자(HIAC)·Purity·Content(UV)·Extractable volume(weighing).",
+   "answer": 4,
+   "explanation": "**전하변이체는 IE-HPLC(이온교환), 응집체(순도)는 SE-HPLC(크기배제).** 확인은 Peptide mapping(1차 구조), 순도(절단체)는 CE-SDS로 본다. SE와 IE를 맞바꾼 '용어 경계 바꿔치기' 함정이다.",
    "choiceNotes": [
-    "틀린 진술(정답) — Peptide mapping은 확인(identity) 시험법이다. 순도(Purity)는 SE-HPLC·IE-HPLC·CE-SDS로 본다.",
     "옳은 진술 — 280 nm 흡광으로 단백질 함량을 잰다.",
-    "옳은 진술 — 투구게 혈구 추출물로 엔도톡신을 검출한다.",
-    "옳은 진술 — 광차폐입자계수법 기기이다."
+    "옳은 진술 — 효소로 자른 펩타이드 지도로 아미노산 서열(1차 구조)을 확인한다.",
+    "옳은 진술 — SDS로 크기를 맞춰 분리해 LC/HC 분리체·절단체가 섞인 정도(순도)를 본다.",
+    "틀린 진술(정답) — SE-HPLC(크기배제)는 크기로 분리해 응집체(순도)를 본다. 전하변이체는 전하로 분리하는 IE-HPLC로 분석한다 — SE·IE를 맞바꾼 함정이다."
    ],
    "source": "WK10 복습자료 13, 19 (교안 p.62, p.98~p.99)",
    "concepts": [
