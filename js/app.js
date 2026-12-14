@@ -206,7 +206,12 @@
   // 문항 출처 표시(사용자 요청, 2026.12.08): 작년 기출 → 「기출문제」, 그 밖의 출제 예상 문항 → 「예상문제」
   const originLabel = (q) => (q && q.past ? '기출문제' : '예상문제');
   const originTagHTML = (q) => `<span class="origin-tag ${q && q.past ? 'origin-past' : 'origin-expect'}">${originLabel(q)}</span>`;
-  const paperTag = (q, pts) => `${originTagHTML(q)} <span class="pq-tag">(${esc(unitLabel(q.unit))} · ${pts}점)</span>`;
+  // 공유·인쇄용 시험지에서는 「기출문제/예상문제」 표시를 숨긴다(사용자 요청, 2026.12.14).
+  const originHidden = () => !S.owner || S.view === 'print' || S.view === 'shared'
+    || (S.view === 'exam' && S.session && S.session.mode === 'shared')
+    || (S.view === 'result' && S.result && S.result.session && S.result.session.mode === 'shared');
+  const originNote = (q) => (originHidden() ? '' : `${originLabel(q)} · `);
+  const paperTag = (q, pts) => `${originHidden() ? '' : `${originTagHTML(q)} `}<span class="pq-tag">(${esc(unitLabel(q.unit))} · ${pts}점)</span>`;
   const unitIndex = (key) => S.allUnits.findIndex((u) => u.key === key);
   const qMeta = (id) => S.qstats[id] || { a: 0, c: 0, last: 0 };
   const hasRecords = () => S.history.length > 0 || Object.keys(S.qstats).length > 0 || Object.keys(S.wrong).length > 0 || !!store.get('active', null);
@@ -2065,7 +2070,7 @@
     const expList = set.items.map((it, i) => {
       const q = S.qById.get(it.id);
       const ans = keyText(q, it);
-      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originLabel(q)} · ${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
+      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
     }).join('');
 
     $view.innerHTML = `
@@ -2369,7 +2374,7 @@
           await band(set.items.map((it, i) => {
             const q = S.qById.get(it.id);
             const ans = keyText(q, it);
-            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originLabel(q)} · ${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
+            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
           }));
         }
       }
