@@ -1933,18 +1933,18 @@
    "diff": 3,
    "question": "제약 유틸리티의 종류와 용도를 짝지은 것으로 옳지 않은 것은?",
    "choices": [
-    "Pure steam — 응축 시 WFI 품질이라 SIP와 제품 접촉면 멸균에 쓴다",
     "Instrument Air — 자동 밸브를 여닫는 구동용 압축 공기",
     "Clean Air — 제품 측을 가압·이송하는 청정 압축 공기",
+    "Chilled water — 냉동기에서 만든 냉수로 자켓·공조기 코일을 식힌다",
     "Plant steam — PW를 증류한 스팀으로 SIP·제품 접촉 멸균에 쓴다"
    ],
    "answer": 4,
    "explanation": "**Plant steam = 보일러 스팀(제품 비접촉·간접 가열), Pure steam = PW를 증류한 스팀(응축 시 WFI 품질·SIP·제품 접촉).** 둘의 용도를 맞바꾸면 틀린다.",
    "choiceNotes": [
-    "옳은 진술 — Pure steam = PW를 증류한 스팀이다.",
     "옳은 진술 — Instrument Air는 계장·밸브 구동용이다.",
     "옳은 진술 — Clean Air는 제품 측 가압용이다.",
-    "틀린 진술(정답) — Pure steam 설명을 Plant steam에 붙였다. Plant steam은 보일러 스팀으로 제품에 닿지 않는 간접 가열용이다."
+    "옳은 진술 — Chilled water는 냉동기에서 만들어 자켓 냉각·공조기 코일 냉각에 쓴다.",
+    "틀린 진술(정답) — Pure steam의 설명을 Plant steam에 붙였다. Plant steam은 보일러 스팀으로 약품이 섞일 수 있어 자켓·코일 같은 간접 가열에만 쓴다."
    ],
    "source": "GMP 오픈북 자료집 기말 v13 §9 · WK09 교과서판",
    "concepts": [
@@ -1955,7 +1955,8 @@
     "Plant steam",
     "Pure steam"
    ],
-   "swap": true
+   "swap": true,
+   "family": "wk09-029"
   },
   {
    "id": "wk09-074",
@@ -2052,7 +2053,7 @@
     "Dead leg",
     "3D Rule"
    ],
-   "swap": true
+   "family": "wk09-058"
   }
  ]
 }

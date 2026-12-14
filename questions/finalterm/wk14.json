@@ -1597,18 +1597,18 @@
    "diff": 2,
    "question": "KPP와 CPP를 구분한 것으로 옳은 것은?",
    "choices": [
-    "KPP는 제품 품질에, CPP는 공정 성능에 영향을 주는 인자이다",
-    "KPP는 공정 성능(performance)에 영향을 주는 인자, CPP는 제품 품질(quality)에 영향을 주는 인자이다",
-    "KPP와 CPP 모두 Operating Range만 갖고 Action Range·Specification은 두지 않는다",
-    "CPP는 중요하지 않은 인자라 범위 없이 모니터링만 하고 KPP만 관리한다"
+    "KPP는 성능 영향이 작아 OR만 두고, CPP만 OR + AR로 관리한다",
+    "KPP는 공정 성능, CPP는 제품 품질에 영향을 주며 둘 다 OR + AR로 관리한다",
+    "CPP는 품질에 영향을 주므로 OR + AR에 제품 규격(Spec)까지 둔다",
+    "KPP와 CPP는 공정 출력이라 IPC 시험 결과로 범위를 관리한다"
    ],
    "answer": 2,
-   "explanation": "**KPP = Key(성능 영향, OR+AR), CPP = Critical(품질 영향, OR+AR). N-KPP = 안 중요(OR만).** 공정 이해 = 인풋–아웃풋 상관관계를 아는 것.",
+   "explanation": "**KPP = Key(성능 영향, OR + AR), CPP = Critical(품질 영향, OR + AR), N-KPP = OR만.** 규격(Spec)이 더해지는 것은 출력 쪽 CIPC·CIPT이다. 공정 이해 = 인풋–아웃풋 상관관계를 아는 것.",
    "choiceNotes": [
-    "틀리다 — 역할이 거꾸로이다. KPP = 성능, CPP = 품질이다.",
-    "옳다 — K = Key(성능), C = Critical(품질). 둘 다 Non이 안 붙어 Action Range를 갖는다.",
-    "틀리다 — KPP·CPP 모두 운전범위(OR)에 조치범위(AR)까지 둔다. 규격(Spec)이 더해지는 것은 출력 쪽 CIPC·CIPT이다.",
-    "틀리다 — CPP는 품질에 영향을 주는 핵심 인자로 가장 엄격히 관리한다."
+    "틀리다 — OR만 두는 것은 N-KPP(Non-Key)이다. KPP도 CPP처럼 OR + AR로 관리한다.",
+    "옳다 — K = Key(성능), C = Critical(품질). 둘 다 Non이 안 붙어 운전범위(OR)에 조치범위(AR)까지 둔다.",
+    "틀리다 — 규격(Spec)이 더해지는 것은 출력 쪽 CIPC·CIPT이다. 입력인 CPP는 OR + AR까지다(§14.11 표).",
+    "틀리다 — KPP·CPP는 공정 입력(parameter)이다. 시험으로 결과를 확인하는 출력이 IPC·IPT이다."
    ],
    "source": "WK14 단권화노트 10.6 (교안 pt2 p.24, 녹취 47:35~48:07)",
    "concepts": [
@@ -2462,16 +2462,16 @@
    "choices": [
     "NOR(정상 운전 범위)은 PAR보다 넓게 잡는 운전 범위다",
     "PAR은 다른 변수를 고정하고 한 변수만 움직여 입증한 범위다",
-    "Set point는 운전에서 가장 넓은 허용 구간을 뜻한다",
-    "규격(Specification)은 운전 범위 가운데 가장 좁다"
+    "Set point는 NOR의 상한·하한 경계를 가리키는 값이다",
+    "Characterization range는 PAR 안쪽을 좁게 시험한 범위다"
    ],
    "answer": 2,
-   "explanation": "**PAR = 한 변수만 움직여 품질이 만족됨을 입증한 허용 범위, NOR = 평소 운전하는 그보다 좁은 범위, Set point = 한 점.** 범위 넓이는 규격(Spec)이 가장 넓다(Spec > AR > OR).",
+   "explanation": "**PAR = 한 변수만 움직여 품질 기준 만족을 입증한 허용 범위.** 범위 크기는 Set point(한 점) ⊂ NOR(평소 운전) ⊂ PAR(품질 만족 입증) ⊂ Characterization range(특성 연구에서 시험한 범위) 순이다(기출 pf-025).",
    "choiceNotes": [
-    "틀리다 — NOR은 평소 운전하는 더 좁은 범위다. PAR이 더 넓다.",
-    "옳다 — 한 인자만 변화시켜 품질이 유지됨을 입증한 범위가 PAR이다.",
-    "틀리다 — Set point는 한 점(설정값)이다.",
-    "틀리다 — 규격이 가장 넓다(Spec > AR > OR). 실제 운전은 가장 좁은 범위로 관리한다."
+    "틀리다 — NOR은 평소 운전하는 범위로 PAR 안쪽에 더 좁게 잡는다(기출 pf-025).",
+    "옳다 — 한 인자만 변화시켜 품질 기준이 유지됨을 입증한 범위가 PAR이다.",
+    "틀리다 — Set point는 제어 목표로 정한 한 점의 값이지 범위의 경계가 아니다.",
+    "틀리다 — Characterization range는 특성 연구에서 일부러 넓게 시험한 범위로 PAR보다 넓다. 그 결과로 PAR을 정한다."
    ],
    "source": "GMP 오픈북 자료집 기말 v13 §14 · WK14 교과서판",
    "concepts": [
@@ -2516,7 +2516,8 @@
     "IPC",
     "CIPC"
    ],
-   "swap": true
+   "swap": true,
+   "family": "wk14-051"
   }
  ]
 }
