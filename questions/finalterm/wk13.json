@@ -491,7 +491,7 @@
    "diff": 3,
    "question": "강화된 배양 방식과 특징의 연결로 옳지 않은 것은?",
    "choices": [
-    "N-1 Perfusion High Inoculum Fed-Batch – 프로덕션은 그대로, 생산성 약 2배(5→8 g/L)",
+    "N-1 Perfusion High Inoculum Fed-Batch – 프로덕션은 그대로, 생산성 약 60 % 증가(5→8 g/L)",
     "Concentrated Fed-Batch – 50 kDa 막으로 항체를 가둬 누적 >40 g/L",
     "Dynamic Perfusion(DP) – cell bleed로 세포 수를 통제하며 30~90일 장기 배양한다",
     "Continuous Perfusion – cell bleed 필요, 매일 수확 + 블리드 처리로 정제 부담이 크다"
@@ -1934,6 +1934,72 @@
     "SFM"
    ],
    "family": "wk13-052"
+  },
+  {
+   "id": "wk13-063",
+   "type": "연결",
+   "part": 2,
+   "lec": 13,
+   "kw": "13-5",
+   "diff": 3,
+   "question": "바이오공정에 쓰는 막(membrane)의 분획 기준과 용도의 연결로 옳지 않은 것은?",
+   "choices": [
+    "퍼퓨전 ATF 막은 0.2 µm로 세포는 가두고 항체는 통과시킨다",
+    "UF/DF 농축막은 150 kDa를 기준으로 분자를 거른다",
+    "CFB 막은 50 kDa로 항체를 리액터에 가둬 누적시킨다",
+    "UF는 농축, DF는 버퍼(용매) 교환에 쓴다"
+   ],
+   "answer": 2,
+   "explanation": "**UF/DF 농축막은 30 kDa이다(150 kDa 항체를 가둠).** 150 kDa은 항체 크기, 0.2 µm은 퍼퓨전 세포 보유막, 50 kDa은 CFB 막이다.",
+   "choiceNotes": [
+    "옳은 진술 — 퍼퓨전 세포 보유막은 0.2 µm다.",
+    "틀린 진술(정답) — 150 kDa은 항체 자체의 크기다. UF/DF 농축막은 30 kDa — 150 kDa 항체를 가둬 농축한다.",
+    "옳은 진술 — Concentrated Fed-Batch는 50 kDa 막으로 항체를 축적한다.",
+    "옳은 진술 — UF = 농축, DF = diafiltration(버퍼 교환)이다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 v13 §13 · WK13 시험장용",
+   "concepts": [
+    "UF/DF",
+    "membrane cutoff"
+   ],
+   "tags": [
+    "UF/DF",
+    "membrane cutoff"
+   ],
+   "swap": true
+  },
+  {
+   "id": "wk13-064",
+   "type": "개념",
+   "part": 2,
+   "lec": 13,
+   "kw": "13-6",
+   "diff": 3,
+   "question": "항체 수확(Harvest)의 세포 분리 방식에 대한 설명으로 옳지 않은 것은?",
+   "choices": [
+    "세포 분리에 필터 방식을 선호하는 이유는 품질이 일정하고 제어가 단순해서다",
+    "원심분리는 보통 2,000~2,500 L 이상 규모에서 도입을 검토한다",
+    "연속식 원심분리는 입자 크기의 차이(체로 거르기)로 세포와 배양액을 나눈다",
+    "싱글유즈 원심분리기는 백이 힘에 약해 G값을 크게 주기 어렵다"
+   ],
+   "answer": 3,
+   "explanation": "**원심분리는 밀도 차로 분리한다(크기가 아니다).** 필터는 품질이 일정하고 제어가 단순해 선호되며, 원심분리는 대용량에서 검토한다.",
+   "choiceNotes": [
+    "옳은 진술 — 필터는 결과가 고르고 운전이 단순하다.",
+    "옳은 진술 — 대용량에서 원심분리가 유리해진다.",
+    "틀린 진술(정답) — 원심분리의 분리 원리는 밀도 차이다. 크기로 거르는 것은 필터(여과) 쪽이다.",
+    "옳은 진술 — 일회용 백은 큰 원심력에 약하다."
+   ],
+   "source": "GMP 오픈북 자료집 기말 v13 §13 · WK13 시험장용",
+   "concepts": [
+    "Harvest",
+    "원심분리"
+   ],
+   "tags": [
+    "Harvest",
+    "원심분리"
+   ],
+   "swap": true
   }
  ]
 }
