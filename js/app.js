@@ -228,10 +228,9 @@
       .filter((sent) => !PAST_RE.test(sent))
       .join(' ');
   };
-  const scrubSource = (t) => {
-    if (!originHidden() || !t) return t;
-    return String(t).split(/\s*·\s*/).filter((seg) => !PAST_RE.test(seg)).join(' · ');
-  };
+  // 공유·인쇄 화면의 출처 줄은 주차만 남긴다 — 자료집·단권화노트·교안 쪽·녹음 시점은 빼기(사용자 요청, 2026.12.14).
+  // 인쇄 해설은 머리에 이미 주차가 있어 출처 줄을 아예 뺀다.
+  const sourceOf = (q) => (originHidden() ? `${lecOf(q)}주차` : q.source);
   const expOf = (q) => scrubText(q.explanation);
   const unitIndex = (key) => S.allUnits.findIndex((u) => u.key === key);
   const qMeta = (id) => S.qstats[id] || { a: 0, c: 0, last: 0 };
@@ -1427,7 +1426,7 @@
   }
   const dispOf = (item, orig) => item.order.indexOf(orig);
   function sourceHTML(q) {
-    return scrubSource(q.source) ? `<p class="source"><b>📄 출처</b><span>${esc(scrubSource(q.source))}</span></p>` : '';
+    return sourceOf(q) ? `<p class="source"><b>📄 출처</b><span>${esc(sourceOf(q))}</span></p>` : '';
   }
   function shortAnswerHTML(q, it, { mine = true } = {}) {
     const seen = new Set([normAns(q.answers[0])]);
@@ -2091,7 +2090,7 @@
     const expList = set.items.map((it, i) => {
       const q = S.qById.get(it.id);
       const ans = keyText(q, it);
-      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(qUnitLabel(q))})</span></p><p>${rich(expOf(q))}</p>${scrubSource(q.source) ? `<p class="source"><b>📄</b><span>${esc(scrubSource(q.source))}</span></p>` : ''}</div>`;
+      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(qUnitLabel(q))})</span></p><p>${rich(expOf(q))}</p>${!originHidden() && q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
     }).join('');
 
     $view.innerHTML = `
@@ -2395,7 +2394,7 @@
           await band(set.items.map((it, i) => {
             const q = S.qById.get(it.id);
             const ans = keyText(q, it);
-            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(qUnitLabel(q))})</span></p><p>${rich(expOf(q))}</p>${scrubSource(q.source) ? `<p class="source"><b>📄</b><span>${esc(scrubSource(q.source))}</span></p>` : ''}</div>`;
+            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(qUnitLabel(q))})</span></p><p>${rich(expOf(q))}</p>${!originHidden() && q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
           }));
         }
       }
