@@ -1563,20 +1563,20 @@
    "lec": 14,
    "kw": "14-13",
    "diff": 3,
-   "question": "공정 파라미터 분류에서 '제품이 반드시 맞춰야 하는 품질 기준(Specification)'까지 더해지는 것은?",
+   "question": "공정 파라미터·출력의 분류와 관리 범위의 연결로 옳은 것은?",
    "choices": [
-    "N-KPP — Operating Range만",
-    "IPM — Expected Range만",
-    "Critical이 붙은 인자(CIPC/CIPT) — OR + AR + Specification",
-    "KPP — OR + AR"
+    "N-KPP는 운전범위·조치범위·제품 규격을 모두 관리하는 가장 엄격한 인자이다",
+    "KPP는 운전범위(Operating Range) 하나만 두고 조치범위는 두지 않는다",
+    "Critical이 붙은 인자(CIPC·CIPT)는 운전범위·조치범위에 제품 규격까지 더해 관리한다",
+    "IPM은 운전범위·조치범위로 관리하는 공정 중 검사(IPC) 항목이다"
    ],
    "answer": 3,
-   "explanation": "**분류별 범위: N-KPP(OR) · KPP(OR+AR, 성능) · CPP(OR+AR, 품질) · IPM(ER, 대사물질) · IPC/IPT(OR+AR) · CIPC/CIPT(OR+AR+Spec).** Critical이 붙으면 규격이 추가된다.",
+   "explanation": "**Critical(CIPC·CIPT)이 붙은 인자만 OR·AR에 제품 규격(Spec)까지 더한다.** N-KPP = OR만, KPP·CPP = OR + AR, IPM = ER(기대범위)만, IPC·IPT = OR + AR.",
    "choiceNotes": [
-    "틀리다 — N-KPP는 중요하지 않은 인자로 OR만 갖는다.",
-    "틀리다 — IPM(모니터링, 주로 대사물질)은 ER만 갖는다.",
-    "옳다 — Critical이 붙으면 Specification(규격)이 추가된다 — 제품이 반드시 맞춰야 하는 기준.",
-    "틀리다 — KPP는 성능에 영향을 주어 OR + AR을 갖지만 Specification은 없다."
+    "틀리다 — N-KPP는 중요하지 않은 인자라 운전범위(OR)만 관리한다.",
+    "틀리다 — KPP는 성능 인자라 OR에 조치범위(AR)까지 둔다.",
+    "옳다 — Critical이 붙으면 OR·AR에 제품 규격(Spec)이 더해진다.",
+    "틀리다 — IPM은 단순 모니터링이라 기대범위(ER)만 둔다. OR·AR로 보는 것은 IPC이다."
    ],
    "source": "WK14 단권화노트 10.6 (교안 pt2 p.24, 녹취 46:30~53:26)",
    "concepts": [
@@ -1627,7 +1627,7 @@
    "lec": 14,
    "kw": "14-13",
    "diff": 2,
-   "question": "공정 파라미터 범위의 넓이를 큰 것부터 바르게 나열한 것은? (강사가 문제로 냄)",
+   "question": "공정 파라미터 범위의 넓이를 큰 것부터 바르게 나열한 것은?",
    "choices": [
     "Operating Range > Action Range > Specification",
     "Action Range > Specification > Operating Range",
