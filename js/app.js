@@ -443,6 +443,7 @@
           explanation: q.explanation || '',
           notes,
           source: q.source || '',
+          ref: q.ref && typeof q.ref === 'object' ? { book: (q.ref.book || []).filter((x) => typeof x === 'string'), note: (q.ref.note || []).filter((x) => typeof x === 'string') } : null,
           style: questionStyle(q.id, type, q.form),
           kw: typeof q.kw === 'string' ? q.kw : ((String(q.source || '').match(/해설서 ([A-E]\d{1,2})/) || [])[1] || ''),
           lec: Number(q.lec) || 0,
@@ -1425,8 +1426,14 @@
       <li class="${orig === q.answer - 1 ? 'is-answer' : ''}"><span class="nnum">${CIRCLED[disp]}</span><span>${rich(scrubText(q.notes[orig]))}</span></li>`).join('')}</ul>`;
   }
   const dispOf = (item, orig) => item.order.indexOf(orig);
+  // 주인 화면 해설: 오답 때 펼쳐 볼 자료집 소제목·쪽과 교과서판 단권화노트 절·쪽(사용자 요청, 2026.12.14). 공유·인쇄에는 내보내지 않는다.
+  function refHTML(q) {
+    if (originHidden() || !q.ref || !(q.ref.book.length || q.ref.note.length)) return '';
+    const line = (label, xs) => (xs.length ? `<p class="ref-line"><b>${label}</b><span>${xs.map(esc).join('<br>')}</span></p>` : '');
+    return `<div class="ref-box">${line('📘 자료집', q.ref.book)}${line('📗 단권화노트', q.ref.note.map((n) => n.replace(' 노트 ', ' 교과서판 ')))}</div>`;
+  }
   function sourceHTML(q) {
-    return sourceOf(q) ? `<p class="source"><b>📄 출처</b><span>${esc(sourceOf(q))}</span></p>` : '';
+    return refHTML(q) + (sourceOf(q) ? `<p class="source"><b>📄 ${q.ref && !originHidden() ? '출제 근거' : '출처'}</b><span>${esc(sourceOf(q))}</span></p>` : '');
   }
   function shortAnswerHTML(q, it, { mine = true } = {}) {
     const seen = new Set([normAns(q.answers[0])]);

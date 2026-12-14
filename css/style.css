@@ -351,6 +351,9 @@ details.warnings ul { margin: 8px 0 0; padding-left: 18px; font-size: .85rem; }
 .notes li.is-answer .nnum { color: var(--ok); }
 .source { margin: 12px 0 0; font-size: .86rem; color: var(--muted); display: flex; gap: 6px; }
 .source b { color: var(--text-2); white-space: nowrap; }
+.ref-box { margin: 12px 0 0; padding: 8px 10px; border-left: 3px solid #3b82c4; background: rgba(59, 130, 196, .07); border-radius: 4px; }
+.ref-line { margin: 2px 0; font-size: .88rem; display: flex; gap: 8px; }
+.ref-line b { white-space: nowrap; color: var(--text-2); min-width: 6.5em; }
 
 .study-actions { margin-top: 16px; }
 .kbd-hint { text-align: center; font-size: .8rem; color: var(--muted); margin: 10px 0 0; }
