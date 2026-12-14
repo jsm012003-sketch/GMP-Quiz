@@ -211,7 +211,28 @@
     || (S.view === 'exam' && S.session && S.session.mode === 'shared')
     || (S.view === 'result' && S.result && S.result.session && S.result.session.mode === 'shared');
   const originNote = (q) => (originHidden() ? '' : `${originLabel(q)} · `);
-  const paperTag = (q, pts) => `${originHidden() ? '' : `${originTagHTML(q)} `}<span class="pq-tag">(${esc(unitLabel(q.unit))} · ${pts}점)</span>`;
+  const paperTag = (q, pts) => `${originHidden() ? '' : `${originTagHTML(q)} `}<span class="pq-tag">(${qUnitLabel(q) ? `${esc(qUnitLabel(q))} · ` : ''}${pts}점)</span>`;
+  // 공유·인쇄 화면에서는 단원 이름·출처·해설에서도 기출임을 드러내지 않는다(사용자 요청, 2026.12.14).
+  const PAST_RE = /기출|\b(?:past|pf)-\d/;
+  const qUnitLabel = (q) => {
+    const lab = unitLabel(q.unit);
+    if (!originHidden() || !PAST_RE.test(lab)) return lab;
+    return q.lec ? `${q.lec}주차` : '';
+  };
+  const scopeLabels = (keys) => keys.map(unitLabel).filter((l) => !(originHidden() && PAST_RE.test(l)));
+  const scrubText = (t) => {
+    if (!originHidden() || !t || !PAST_RE.test(t)) return t;
+    return String(t)
+      .replace(/\s*\([^()]*(?:기출|past-|pf-)[^()]*\)/g, '')
+      .split(/(?<=[.。])\s+/)
+      .filter((sent) => !PAST_RE.test(sent))
+      .join(' ');
+  };
+  const scrubSource = (t) => {
+    if (!originHidden() || !t) return t;
+    return String(t).split(/\s*·\s*/).filter((seg) => !PAST_RE.test(seg)).join(' · ');
+  };
+  const expOf = (q) => scrubText(q.explanation);
   const unitIndex = (key) => S.allUnits.findIndex((u) => u.key === key);
   const qMeta = (id) => S.qstats[id] || { a: 0, c: 0, last: 0 };
   const hasRecords = () => S.history.length > 0 || Object.keys(S.qstats).length > 0 || Object.keys(S.wrong).length > 0 || !!store.get('active', null);
@@ -1402,11 +1423,11 @@
   function notesHTML(q, item) {
     if (!q.notes) return '';
     return `<ul class="notes">${item.order.map((orig, disp) => `
-      <li class="${orig === q.answer - 1 ? 'is-answer' : ''}"><span class="nnum">${CIRCLED[disp]}</span><span>${rich(q.notes[orig])}</span></li>`).join('')}</ul>`;
+      <li class="${orig === q.answer - 1 ? 'is-answer' : ''}"><span class="nnum">${CIRCLED[disp]}</span><span>${rich(scrubText(q.notes[orig]))}</span></li>`).join('')}</ul>`;
   }
   const dispOf = (item, orig) => item.order.indexOf(orig);
   function sourceHTML(q) {
-    return q.source ? `<p class="source"><b>📄 출처</b><span>${esc(q.source)}</span></p>` : '';
+    return scrubSource(q.source) ? `<p class="source"><b>📄 출처</b><span>${esc(scrubSource(q.source))}</span></p>` : '';
   }
   function shortAnswerHTML(q, it, { mine = true } = {}) {
     const seen = new Set([normAns(q.answers[0])]);
@@ -1451,7 +1472,7 @@
         <section class="feedback ${ok ? 'ok' : 'bad'}" aria-live="polite">
           <p class="fb-title">${ok ? '✓ 정답입니다' : '✗ 오답입니다'}</p>
           ${shortAnswerHTML(q, item)}
-          <p class="fb-exp">${rich(q.explanation)}</p>
+          <p class="fb-exp">${rich(expOf(q))}</p>
           ${sourceHTML(q)}
           <div class="self-grade">
             <span>자동 채점 결과 (뜻이 같은데 틀림으로 나왔다면 바꾸세요)</span>
@@ -1467,7 +1488,7 @@
         ${item.shown ? `
           <section class="feedback ${done ? (item.self ? 'ok' : 'bad') : ''}" aria-live="polite">
             ${modelAnswerHTML(q)}
-            <p class="fb-exp">${rich(q.explanation)}</p>
+            <p class="fb-exp">${rich(expOf(q))}</p>
             ${sourceHTML(q)}
             <div class="self-grade">
               <span>내 답안을 모범답안과 비교해 채점하세요</span>
@@ -1500,7 +1521,7 @@
         ${done ? `
         <section class="feedback ${ok ? 'ok' : 'bad'}" aria-live="polite">
           <p class="fb-title">${ok ? '✓ 정답입니다' : `✗ 오답입니다 — 정답은 ${CIRCLED[ansDisp]}`}</p>
-          <p class="fb-exp">${rich(q.explanation)}</p>
+          <p class="fb-exp">${rich(expOf(q))}</p>
           ${notesHTML(q, item)}
           ${sourceHTML(q)}
         </section>` : ''}`;
@@ -1645,7 +1666,7 @@
       <header class="paper-head">
         <p class="paper-course">${esc(CONFIG.course)} <span style="font-weight:600">${esc(CONFIG.courseEn)}</span></p>
         <p class="paper-title">${examTitle(s.mode, s.title, s.term)}</p>
-        <p class="paper-info">${esc(s.units.map(unitLabel).join(' · '))} &nbsp;|&nbsp; ${s.timeLimitSec ? `Time: ${minutes}분 &nbsp;|&nbsp; ` : ''}${n}문항 &nbsp;|&nbsp; ${s.totalPoints}점</p>
+        <p class="paper-info">${esc(scopeLabels(s.units).join(' · '))} &nbsp;|&nbsp; ${s.timeLimitSec ? `Time: ${minutes}분 &nbsp;|&nbsp; ` : ''}${n}문항 &nbsp;|&nbsp; ${s.totalPoints}점</p>
         <table class="paper-id">
           <tr>
             <th scope="row">이름</th><td>${blank ? '&nbsp;' : `<input type="text" data-action="name" value="${esc(S.prefs.name)}" aria-label="이름" autocomplete="name">`}</td>
@@ -1658,7 +1679,7 @@
 
   function reportHTML(s) {
     const r = s.report;
-    const units = s.units.map((k) => `<tr><th scope="row">${esc(unitLabel(k))}</th><td>${r.unitDist[k]}문항</td><td class="num">${fmtNum(pct(r.unitDist[k], s.items.length))}%</td></tr>`).join('');
+    const units = s.units.filter((k) => !(originHidden() && PAST_RE.test(unitLabel(k)))).map((k) => `<tr><th scope="row">${esc(unitLabel(k))}</th><td>${r.unitDist[k]}문항</td><td class="num">${fmtNum(pct(r.unitDist[k], s.items.length))}%</td></tr>`).join('');
     const shown = r.newConcepts.slice(0, 18);
     return `
       <section class="report">
@@ -2070,7 +2091,7 @@
     const expList = set.items.map((it, i) => {
       const q = S.qById.get(it.id);
       const ans = keyText(q, it);
-      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
+      return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(qUnitLabel(q))})</span></p><p>${rich(expOf(q))}</p>${scrubSource(q.source) ? `<p class="source"><b>📄</b><span>${esc(scrubSource(q.source))}</span></p>` : ''}</div>`;
     }).join('');
 
     $view.innerHTML = `
@@ -2078,7 +2099,7 @@
         <section class="card print-tools">
           <h2>🖨 인쇄·공유용 시험지</h2>
           ${inAppNoticeHTML('인쇄·PDF 저장')}
-          <p class="muted small" style="margin-top:0">${n}문항 · ${m.totalPoints}점 · 권장 시간 ${m.minutes}분 · 범위 ${esc(m.units.map(unitLabel).join(', '))} · PART I ${m.partDist[1]} / II ${m.partDist[2]}${m.partDist[3] ? ` / III ${m.partDist[3]}` : ''}</p>
+          <p class="muted small" style="margin-top:0">${n}문항 · ${m.totalPoints}점 · 권장 시간 ${m.minutes}분 · 범위 ${esc(scopeLabels(m.units).join(', '))} · PART I ${m.partDist[1]} / II ${m.partDist[2]}${m.partDist[3] ? ` / III ${m.partDist[3]}` : ''}</p>
           <label class="field">시험지 제목 <input type="text" data-action="print-title" maxlength="40" placeholder="예: 중간고사 대비 1회" value="${esc(set.title || '')}"></label>
           <div class="check-row">
             <label><input type="checkbox" data-action="print-opt" data-key="omr" ${opts.omr ? 'checked' : ''}> 답안지(OMR)</label>
@@ -2157,7 +2178,7 @@
         <section class="card result-hero">
           <p class="muted" style="margin:0">🔗 공유받은 시험지</p>
           <h1 style="margin:6px 0">${esc(set.title || 'GMP 바이오공정 시험지')}</h1>
-          <p class="score-sub">${set.items.length}문항 · ${m.totalPoints}점 · 권장 시간 ${m.minutes}분<br>범위 ${esc(m.units.map(unitLabel).join(', '))} · PART I ${m.partDist[1]} / II ${m.partDist[2]}${m.partDist[3] ? ` / III ${m.partDist[3]}` : ''}</p>
+          <p class="score-sub">${set.items.length}문항 · ${m.totalPoints}점 · 권장 시간 ${m.minutes}분<br>범위 ${esc(scopeLabels(m.units).join(', '))} · PART I ${m.partDist[1]} / II ${m.partDist[2]}${m.partDist[3] ? ` / III ${m.partDist[3]}` : ''}</p>
           ${set.missing ? `<p class="notice">문제집이 업데이트되어 ${set.missing}문항은 빠졌습니다.</p>` : ''}
           <div class="btn-row">
             <button class="btn btn-primary" type="button" data-action="solve-shared">✍️ 온라인으로 풀기</button>
@@ -2374,7 +2395,7 @@
           await band(set.items.map((it, i) => {
             const q = S.qById.get(it.id);
             const ans = keyText(q, it);
-            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(unitLabel(q.unit))})</span></p><p>${rich(q.explanation)}</p>${q.source ? `<p class="source"><b>📄</b><span>${esc(q.source)}</span></p>` : ''}</div>`;
+            return `<div class="pexp"><p><b>${i + 1}. 정답 ${ans}</b> <span class="muted small">(${originNote(q)}${esc(qUnitLabel(q))})</span></p><p>${rich(expOf(q))}</p>${scrubSource(q.source) ? `<p class="source"><b>📄</b><span>${esc(scrubSource(q.source))}</span></p>` : ''}</div>`;
           }));
         }
       }
@@ -2482,7 +2503,7 @@
                 <p class="ak-q">${rich(q.question)}</p>
                 ${boxHTML(q)}
                 ${shortAnswerHTML(q, it)}
-                <p class="ak-exp">${rich(q.explanation)}</p>
+                <p class="ak-exp">${rich(expOf(q))}</p>
                 ${sourceHTML(q)}
               </div>`;
             }
@@ -2493,7 +2514,7 @@
                 <p class="ak-q">${rich(q.question)}</p>
                 ${it.text ? `<div class="my-answer"><p class="ma-title">내 답안</p><p>${rich(it.text)}</p></div>` : ''}
                 ${modelAnswerHTML(q)}
-                <p class="ak-exp">${rich(q.explanation)}</p>
+                <p class="ak-exp">${rich(expOf(q))}</p>
                 ${sourceHTML(q)}
               </div>`;
             }
@@ -2515,7 +2536,7 @@
                   <li class="${orig === q.answer - 1 ? 'is-correct' : (orig === it.pick ? 'is-wrong' : '')}">
                     <span>${CIRCLED[disp]}</span><span>${rich(q.choices[orig])}</span></li>`).join('')}</ol>
               </details>
-              <p class="ak-exp">${rich(q.explanation)}</p>
+              <p class="ak-exp">${rich(expOf(q))}</p>
               ${notesHTML(q, it)}
               ${sourceHTML(q)}
             </div>`;
@@ -2540,7 +2561,7 @@
           <details class="pq-exp" ${ok ? '' : 'open'}>
             <summary><b class="key-red">정답 ${esc(q.answers[0])}</b> · ${ok ? '맞음' : '틀림'} — 해설 ${ok ? '보기' : ''}</summary>
             ${shortAnswerHTML(q, it, { mine: false })}
-            <p>${rich(q.explanation)}</p>
+            <p>${rich(expOf(q))}</p>
             ${sourceHTML(q)}
             ${hasText(it.text) ? `
             <div class="self-grade no-print">
@@ -2561,7 +2582,7 @@
           <div class="my-answer handwrite-blue"><p class="ma-title">내 답안</p><p>${it.text ? rich(it.text) : '<span class="muted">(작성하지 않음)</span>'}</p></div>
           <div class="pq-exp">
             ${modelAnswerHTML(q)}
-            <p>${rich(q.explanation)}</p>
+            <p>${rich(expOf(q))}</p>
             ${sourceHTML(q)}
             ${hasText(it.text) ? `
             <div class="self-grade no-print">
@@ -2588,7 +2609,7 @@
         </ol>
         <details class="pq-exp" ${ok ? '' : 'open'}>
           <summary><b class="key-red">정답 ${CIRCLED[ansDisp]}</b> · ${ok ? '맞음' : (mine >= 0 ? `내 답 ${CIRCLED[mine]}` : '미응답')} — 해설 ${ok ? '보기' : ''}</summary>
-          <p>${rich(q.explanation)}</p>
+          <p>${rich(expOf(q))}</p>
           ${notesHTML(q, it)}
           ${sourceHTML(q)}
         </details>
@@ -2601,7 +2622,7 @@
     const cum = cumulativeByUnit();
     const wrongN = wrongIdsInBank().length;
     const wrongInPaper = s.items.filter((it) => !isCorrect(it) && !(isEssay(S.qById.get(it.id)) && it.self == null)).length;
-    const unitRows = Object.keys(entry.byUnit).sort((a, b) => unitIndex(a) - unitIndex(b)).map((k) => {
+    const unitRows = Object.keys(entry.byUnit).filter((k) => !(originHidden() && PAST_RE.test(unitLabel(k)))).sort((a, b) => unitIndex(a) - unitIndex(b)).map((k) => {
       const now = entry.byUnit[k];
       const c = cum[k] || now;
       const u = unitOf(k);
