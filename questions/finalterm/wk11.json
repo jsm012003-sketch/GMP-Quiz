@@ -394,7 +394,7 @@
    "lec": 11,
    "kw": "11-3",
    "diff": 2,
-   "question": "CQV를 시작할 때 시스템을 직접·간접·무영향으로 구분해 Commissioning과 Q&V의 범위를 정하는 평가를 쓰시오.",
+   "question": "CQV 첫 단계에서 시스템마다 제품 품질에 직결되는지를 따져, Q&V까지 할 시스템과 Commissioning만 할 시스템을 가르는 활동을 쓰시오.",
    "format": "short",
    "answers": [
     "Impact Assessment",
