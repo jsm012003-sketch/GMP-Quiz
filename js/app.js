@@ -156,7 +156,7 @@
     papers: store.get('papers', []),   // 제출한 시험지 보관 [{session, entry}] — 기록 화면에서 다시 열어 복기
     prefs: Object.assign({
       theme: 'auto', term: 'fin', mode: 'study', units: null, unitsBy: {}, count: 20, strategy: 'fresh',
-      shuffleQ: true, shuffleC: true, timer: true, name: '',
+      shuffleQ: true, shuffleC: true, timer: true, name: '', printUnseen: false,
     }, store.get('prefs', {})),
     owner: !!store.get('owner', false),
     akFilter: 'all',
@@ -1209,6 +1209,7 @@
     const pool = poolFor(mode);
     const poolN = pool.length;
     const count = (p.count === 'all' || mode === 'finalSet') ? poolN : Math.min(p.count, poolN);
+    const printUnseenN = poolFor(isFixedScope(mode) ? mode : 'study').filter((q) => !qMeta(q.id).a).length;
     const cov = coverageFor(pool);
     const wrongN = wrongIdsInBank().length;
     const active = store.get('active', null);
@@ -1356,8 +1357,9 @@
         <section class="card">
           <div class="card-head"><h2>🖨 인쇄·공유용 시험지</h2></div>
           <p class="muted small" style="margin:0 0 12px">위에서 고른 범위·문제 수로 시험지를 만들어 <b>인쇄(PDF 저장)</b>하거나, <b>링크</b>를 보내 다른 사람이 같은 시험지를 풀게 합니다. 답안지(OMR)·정답표·해설을 함께 붙일 수 있고, 만들기만 해서는 내 기록에 남지 않습니다.</p>
+          ${mode === 'finalSet' ? '' : switchRow('printUnseen', '미출제 문항만', `내가 한 번도 안 푼 문항으로만 만듭니다 — 지금 범위에 ${printUnseenN}문항${printUnseenN < count ? '(모자라면 덜 나온 문항으로 채움)' : ''}`)}
           <div class="btn-row">
-            <button class="btn btn-block" type="button" data-action="make-print" ${poolN ? '' : 'disabled'}>🖨 인쇄·공유용 시험지 만들기 (${count}문항)</button>
+            <button class="btn btn-block" type="button" data-action="make-print" ${poolN ? '' : 'disabled'}>🖨 인쇄·공유용 시험지 만들기 (${count}문항${p.printUnseen && mode !== 'finalSet' ? ' · 미출제' : ''})</button>
             ${store.get('print', null) ? '<button class="btn btn-ghost btn-block" type="button" data-action="open-print">지난 인쇄용 시험지 다시 보기</button>' : ''}
           </div>
         </section>
@@ -2077,8 +2079,19 @@
     const pool = poolFor(isFixedScope(p.mode) ? p.mode : 'study');
     if (!pool.length) return;
     const count = p.count === 'all' ? pool.length : Math.min(p.count, pool.length);
-    let picked = (count >= pool.length || p.mode === 'finalSet') ? pool.slice()
-      : compose(pool, count, 'fresh', p.mode === 'final' ? { calcShare: FINAL_CALC_SHARE } : {}).picked;
+    const opt = p.mode === 'final' ? { calcShare: FINAL_CALC_SHARE } : {};
+    let picked;
+    if (count >= pool.length || p.mode === 'finalSet') picked = pool.slice();
+    else if (p.printUnseen) {
+      // 미출제 문항만(사용자 요청, 2026.12.15): 내가 한 번도 안 푼 문항에서 고르고, 모자라면 덜 나온 문항으로 채운다
+      const fresh = pool.filter((q) => !qMeta(q.id).a);
+      if (fresh.length >= count) picked = compose(fresh, count, 'none', Object.assign({ noReview: true }, opt)).picked;
+      else {
+        const freshIds = new Set(fresh.map((q) => q.id));
+        const rest = pool.filter((q) => !freshIds.has(q.id));
+        picked = fresh.concat(compose(rest, count - fresh.length, 'none', Object.assign({ noReview: true }, opt)).picked);
+      }
+    } else picked = compose(pool, count, 'fresh', opt).picked;
     picked = orderPicked(picked, 'exam');
     const prev = store.get('print', null);
     S.print = {
