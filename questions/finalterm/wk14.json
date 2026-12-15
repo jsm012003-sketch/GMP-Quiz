@@ -50,7 +50,7 @@
    "lec": 14,
    "kw": "14-1",
    "diff": 1,
-   "question": "QbD 단계 「( ) → CQA → Risk Assessment → Design Space → Control Strategy → MSPC」에서 빈칸에 들어갈 첫 단계를 약어로 쓰시오.",
+   "question": "QbD 단계 「( ) → CQA → Risk Assessment → Design Space → Control Strategy」에서 빈칸에 들어갈 첫 단계를 약어로 쓰시오.",
    "format": "short",
    "answers": [
     "QTPP",
@@ -437,12 +437,14 @@
    "lec": 14,
    "kw": "14-4",
    "diff": 1,
-   "question": "Multivariate Statistical Process Control — 여러 변수의 상관 패턴으로 이상점을 미리 잡는 QbD 마지막 단계의 약어를 쓰시오.",
+   "question": "변수를 하나씩 따로 보는 관리도로는 놓치는, 여러 변수 사이 상관 패턴에서 벗어난 이상을 미리 잡는 QbD 마지막 단계의 약어를 쓰시오.",
    "format": "short",
    "answers": [
     "MSPC",
     "다변량 통계 공정 관리",
-    "다변량통계공정관리"
+    "다변량통계공정관리",
+    "Multivariate Statistical Process Control",
+    "다변량 통계적 공정 관리"
    ],
    "explanation": "**MSPC = 다변량 통계 기반 공정 관리.** 단변량 관리도에서는 변수 1·2가 각각 관리한계 안(\"I'm OK\")이어도, 함께 보면 평소 상관관계에서 벗어난 점이 보인다(교안 p.71). 이 패턴으로 이상점이 생기기 전에 조치한다.",
    "source": "WK14 단권화노트 4.3, 6.2 (교안 pt1 p.33, p.71)",
@@ -1213,7 +1215,7 @@
    "lec": 14,
    "kw": "14-8",
    "diff": 1,
-   "question": "PCA 스코어 플롯에 그려진 Hotelling T² 타원에 대한 설명으로 옳은 것은?",
+   "question": "PCA에서 Hotelling T² 타원에 대한 설명으로 옳은 것은?",
    "choices": [
     "로딩 플롯에 그리며, 밖의 변수는 모델에서 뺀다",
     "타원 안에 든 샘플 비율이 곧 모델의 설명력이다",
