@@ -327,6 +327,44 @@
     savePapers();
   }
   const paperOf = (ts) => S.papers.find((x) => x.entry && x.entry.ts === ts);
+  // 회차 하나 삭제(사용자 요청, 2026.12.15 — 풀지 않은 회차가 기록됨): 점수표 줄·보관 시험지를 지우고,
+  // 보관 시험지가 있으면 그 회차가 더한 출제·정답 횟수와 오답 노트 표시만 되돌린다.
+  // 그 회차에서 맞아 오답 노트에서 빠진 문항은 원래 상태를 알 수 없어 되돌리지 않는다.
+  function deleteRound(ts) {
+    const rec = paperOf(ts);
+    let undone = 0;
+    if (rec && rec.session) {
+      const exam = rec.session.kind === 'exam';
+      (rec.session.items || []).forEach((it) => {
+        const q = S.qById.get(it.id);
+        if (!q) return;
+        const counted = exam ? !(isEssay(q) && it.self == null) : isDone(it);
+        if (!counted) return;
+        const ok = isCorrect(it);
+        const m = S.qstats[it.id];
+        if (m) {
+          m.a -= 1;
+          if (ok) m.c -= 1;
+          if (m.a <= 0) delete S.qstats[it.id];
+          else m.c = Math.max(0, Math.min(m.a, m.c));
+        }
+        const w = S.wrong[it.id];
+        if (!ok && w) {
+          w.n = (w.n || 1) - 1;
+          if (w.n <= 0) delete S.wrong[it.id];
+        }
+        undone += 1;
+      });
+    }
+    S.history = S.history.filter((h) => h.ts !== ts);
+    S.papers = S.papers.filter((x) => !(x.entry && x.entry.ts === ts));
+    savePapers();
+    if (S.result && S.result.entry && S.result.entry.ts === ts) S.result = null;
+    const last = store.get('result', null);
+    if (last && last.entry && last.entry.ts === ts) store.del('result');
+    persist();
+    return { undone, hadPaper: !!rec };
+  }
 
   // ---------------------------------------------------------------- 테마
   const THEMES = { auto: ['🌓', '자동'], light: ['☀️', '라이트'], dark: ['🌙', '다크'] };
@@ -2479,7 +2517,7 @@
               <td>${esc((h.units || []).map(unitLabel).join(', '))}</td>
               <td class="num">${h.correct}/${h.total}</td>
               <td class="num"><b>${fmtNum(h.score)}</b>${h.pending ? ' <span class="muted">(채점 대기)</span>' : ''}</td>
-              <td class="no-print">${paperOf(h.ts) ? `<button type="button" class="chip" data-action="open-paper" data-value="${h.ts}">보기${(paperOf(h.ts).session.items || []).some((it) => it.unsure) ? ' ★' : ''}</button>` : '<span class="muted small">—</span>'}</td>
+              <td class="no-print">${paperOf(h.ts) ? `<button type="button" class="chip" data-action="open-paper" data-value="${h.ts}">보기${(paperOf(h.ts).session.items || []).some((it) => it.unsure) ? ' ★' : ''}</button>` : '<span class="muted small">—</span>'}${S.owner ? ` <button type="button" class="chip" data-action="del-round" data-value="${h.ts}" data-no="${total - i}" title="이 회차 기록 삭제">삭제</button>` : ''}</td>
             </tr>`).join('')}</tbody>
         </table>
       </div>`;
@@ -2925,6 +2963,24 @@
       case 'discard':
         if (confirm('진행 중인 풀이를 버릴까요? (이미 채점된 학습 모드 답안 기록은 남습니다)')) { store.del('active'); renderHome(); }
         break;
+      case 'del-round': {
+        if (!S.owner) return;
+        const ts = Number(el.dataset.value);
+        const h = S.history.find((x) => x.ts === ts);
+        if (!h) return;
+        const has = !!paperOf(ts);
+        const msg = `${el.dataset.no}회 (${fmtDate(ts)} · ${modeLabelFor(h.mode, h.term)} · ${h.correct}/${h.total}) 기록을 삭제할까요?\n\n`
+          + (has ? '이 회차의 점수·보관 시험지를 지우고, 이 회차가 더한 출제 횟수와 오답 노트 표시를 되돌립니다.\n(이 회차에서 맞아 오답 노트에서 빠진 문항은 되돌리지 않습니다.)'
+            : '보관 시험지가 없는 오래된 회차라 점수표 줄만 지웁니다(출제 횟수·오답 노트는 그대로).')
+          + '\n되돌릴 수 없습니다.';
+        if (!confirm(msg)) return;
+        const r = deleteRound(ts);
+        toast(r.hadPaper ? `${el.dataset.no}회 기록을 삭제했습니다 (문항 ${r.undone}개 되돌림)` : `${el.dataset.no}회 점수 기록을 삭제했습니다`);
+        const y = window.scrollY;
+        render();
+        window.scrollTo(0, y);
+        break;
+      }
       case 'open-paper': {
         const rec = paperOf(Number(el.dataset.value));
         if (!rec || !S.owner) return;
